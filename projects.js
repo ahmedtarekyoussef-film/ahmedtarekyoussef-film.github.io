@@ -20,7 +20,7 @@ window.PROJECTS_DATA = [
   {"id": "v1112645393", "title": "Go Thick Spray", "discipline": "film", "vimeo": {"id": "1112645393", "aspect": "9:16"}, "projectType": "Filmmaker", "duration": 22, "subtitle": "Hair Daily"},
   {"id": "v1244178594", "title": "Twenty Two", "discipline": "editing", "vimeo": {"id": "1244178594", "aspect": "16:9"}, "projectType": "Editing", "duration": 30, "subtitle": "Curtains Factory"},
   {"id": "v1244178595", "title": "Villa Venicia", "discipline": "editing", "vimeo": {"id": "1244178595", "aspect": "9:16"}, "projectType": "Editing", "duration": 30, "subtitle": "Twenty Two · Main Majlis"},
-  {"id": "v1244021885", "title": "Vitamin C 3", "discipline": "editing", "vimeo": {"id": "1244021885", "aspect": "9:16"}, "projectType": "Editing", "duration": 32},
-  {"id": "v1244021889", "title": "البشرة الدهنية", "discipline": "editing", "vimeo": {"id": "1244021889", "aspect": "9:16"}, "projectType": "Editing", "duration": 29},
-  {"id": "v1244021887", "title": "Desoki & Soda 2", "discipline": "editing", "vimeo": {"id": "1244021887", "aspect": "16:9"}, "projectType": "Editing", "duration": 62},
+  {"id": "v1244021885", "title": "The Purest Solutions", "discipline": "editing", "vimeo": {"id": "1244021885", "aspect": "9:16"}, "projectType": "Editing", "duration": 32, "subtitle": "Vitamin C Serum"},
+  {"id": "v1244021889", "title": "The Purest Solutions", "discipline": "editing", "vimeo": {"id": "1244021889", "aspect": "9:16"}, "projectType": "Editing", "duration": 29, "subtitle": "Oily Skin"},
+  {"id": "v1244021887", "title": "Zodiac", "discipline": "editing", "vimeo": {"id": "1244021887", "aspect": "16:9"}, "projectType": "Editing", "duration": 62, "subtitle": "Interior Design"},
 ];
