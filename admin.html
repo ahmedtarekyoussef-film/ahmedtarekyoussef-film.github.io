@@ -101,6 +101,8 @@
 
     <label for="fTitle">Title shown on the website</label>
     <input type="text" id="fTitle" autocomplete="off">
+    <label for="fSub">Small line under the title (optional)</label>
+    <input type="text" id="fSub" autocomplete="off" placeholder="e.g. Concert · Aswan">
 
     <div class="two">
       <div>
@@ -255,6 +257,7 @@
     var p = i == null ? { discipline:'film', vimeo:{ aspect:'16:9' } } : data[i];
     $('dlgTitle').textContent = i == null ? 'Add video' : 'Edit video';
     $('fTitle').value = p.title || '';
+    $('fSub').value = p.subtitle || '';
     $('fDisc').value = p.discipline || 'film';
     $('fAspect').value = (p.vimeo && p.vimeo.aspect) || '16:9';
     if (!$('fAspect').value) { var o=document.createElement('option'); o.value=p.vimeo.aspect; o.textContent=p.vimeo.aspect; $('fAspect').appendChild(o); $('fAspect').value=p.vimeo.aspect; }
@@ -283,6 +286,7 @@
     obj.vimeo = { id: v.id, aspect: $('fAspect').value };
     if (v.hash) obj.vimeo.hash = v.hash;
     var set = function(k, val){ if (val && (!Array.isArray(val) || val.length)) obj[k] = val; else delete obj[k]; };
+    set('subtitle', $('fSub').value.trim());
     set('projectType', $('fType').value.trim());
     set('roles', listCSV($('fRoles').value));
     set('tools', listCSV($('fTools').value));
