@@ -6,7 +6,7 @@ window.PROJECTS_DATA = [
   {"id": "v830872740", "title": "Camel Racing", "discipline": "film", "vimeo": {"id": "830872740", "aspect": "16:9"}, "projectType": "Filmmaker", "duration": 84, "subtitle": "Al-Arish · North Sinai · 2023"},
   {"id": "v936409710", "title": "Heaven Dental Clinic", "discipline": "film", "vimeo": {"id": "936409710", "aspect": "16:9"}, "projectType": "Filmmaker", "duration": 44},
   {"id": "v666304578", "title": "Ngm El Arab", "discipline": "film", "vimeo": {"id": "666304578", "aspect": "16:9"}, "projectType": "Filmmaker", "duration": 42, "subtitle": "2021"},
-  {"id": "v1244024762", "title": "Carpet Factory", "discipline": "editing", "vimeo": {"id": "1244024762", "aspect": "16:9"}, "projectType": "Editing", "duration": 52},
+  {"id": "v1244024762", "title": "Twenty Two", "discipline": "editing", "vimeo": {"id": "1244024762", "aspect": "16:9"}, "projectType": "Editing", "duration": 52, "subtitle": "Carpet Factory"},
   {"id": "v762968709", "title": "Medical Convoy", "discipline": "editing", "vimeo": {"id": "762968709", "aspect": "16:9"}, "projectType": "Editing", "duration": 37, "subtitle": "Al-Arish"},
   {"id": "selected-ai", "title": "Anua", "discipline": "ai", "vimeo": {"id": "1244025482", "aspect": "9:16"}, "projectType": "AI", "duration": 25},
   {"id": "v1244025481", "title": "Villa El 7arthia", "discipline": "ai", "vimeo": {"id": "1244025481", "aspect": "9:16"}, "projectType": "AI", "duration": 51},
