@@ -622,7 +622,7 @@
   .wa:hover span{ max-width:160px; padding-right:1.2rem; }
   .wa::before{ content:''; position:absolute; inset:-1px; border-radius:inherit; border:1px solid rgba(37,211,102,.6); animation:waPulse 2.8s ease-out infinite; pointer-events:none; }
   @keyframes waPulse{ 0%{ transform:scale(1); opacity:.7; } 70%,100%{ transform:scale(1.35); opacity:0; } }
-  html.intro-on .wa, #detail.open ~ .wa{ opacity:0; pointer-events:none; }
+  html.intro-on .wa, #detail.open ~ .wa, html.wa-off .wa{ opacity:0; pointer-events:none; }
   @media (max-width:600px){ .wa{ right:16px; bottom:16px; height:50px; } .wa i{ width:48px; height:48px; flex-basis:48px; } }
   @media (prefers-reduced-motion: reduce){ .wa::before{ animation:none; } }
   /* ---------- Showreel: four independent horizontal carousels (one per discipline) ---------- */
@@ -2573,5 +2573,6 @@ window.addEventListener('DOMContentLoaded', ()=>{
   box.addEventListener('click', end);
 })();
 </script>
+<script>(function(){var c=document.getElementById('cut');if(!c||!('IntersectionObserver' in window))return;var mq=matchMedia('(max-width:760px)');new IntersectionObserver(function(e){document.documentElement.classList.toggle('wa-off',mq.matches&&e[0].isIntersecting);},{threshold:.35}).observe(c);})();</script>
 </body>
 </html>
