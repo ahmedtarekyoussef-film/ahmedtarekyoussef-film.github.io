@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* intro: logo first, then it flies into the nav. Once per visit; skipped for reduced motion and deep links */
+(function(){try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash&&!sessionStorage.getItem('atyIntro'))document.documentElement.classList.add('intro-on','intro-hold');}catch(e){}})();</script>
+
 <meta name="robots" content="noindex,nofollow">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -574,6 +577,38 @@
   @media (max-width:760px){ #cut .wrap{ padding-left:4vw; padding-right:4vw; } #cut .ct-frame{ width:100%; } }
   .ix-row .t small{ display:block; margin-top:.35rem; font-family:'Space Grotesk',sans-serif; font-size:.66rem; letter-spacing:.16em; text-transform:uppercase; color:var(--fg-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .ct-item .nm small{ color:#8a8a8a; margin-left:.6em; }
+  /* phones: still frame inside the letters via background-clip:text (no blend modes, no video layer) */
+  .sx-pic.clip .rl-media{ display:none; }
+  .sx-pic.clip .rl-mask{ mix-blend-mode:normal; background:var(--bg); }
+  .sx-pic.clip .rl-word{ color:transparent; -webkit-text-fill-color:transparent; background-image:var(--img), linear-gradient(135deg,#8a744c,#3a3024);
+    background-size:cover; background-position:50% 50%; -webkit-background-clip:text; background-clip:text;
+    opacity:0; transform:translateY(5vh) scale(1.04); transition:opacity .9s var(--ease), transform 1.1s cubic-bezier(.16,1,.3,1); }
+  .sx-pic.clip .rl-word.on{ opacity:1; transform:none; animation:clipPan 14s ease-in-out infinite alternate; }
+  .sx-pic.clip .rl-word.out{ opacity:0; transform:translateY(-5vh); }
+  @keyframes clipPan{ from{ background-position:35% 50%; } to{ background-position:65% 50%; } }
+  /* portrait phones: the monitor stays a landscape band; words sized to it, captions move under the monitor */
+  .sx-pic.band .rl-word{ font-size:calc(var(--bandH) * .4); }
+  .sx-pic.band .rl-word .ln + .ln{ margin-top:.02em; }
+  .sx-pic.band .rl-top{ display:none; }
+  .sx-stage > .rl-hud{ position:absolute; left:6vw; right:6vw; bottom:8vh; z-index:7; opacity:var(--hud,0); transition:opacity .4s ease; }
+  .sx-stage > .rl-bar{ z-index:7; opacity:var(--hud,0); }
+  /* ---------- Intro: the ATY logo appears centre-screen, then flies up into its place in the nav ---------- */
+  #intro{ display:none; position:fixed; inset:0; z-index:10000; pointer-events:none; }
+  html.intro-on #intro{ display:block; pointer-events:auto; }
+  html.intro-on, html.intro-on body{ overflow:hidden; }
+  html.intro-on a.brand-logo img{ opacity:0; }
+  html.intro-hold #hero .reveal{ opacity:0 !important; transform:translateY(18px) !important; }
+  #intro .ibg{ position:absolute; inset:0; background:var(--bg); transition:opacity .9s var(--ease); }
+  #intro .ibg::after{ content:''; position:absolute; inset:0; background:radial-gradient(60% 50% at 50% 50%, rgba(196,168,118,.10), transparent 70%); }
+  #intro .il{ position:fixed; left:50%; top:50%; transform-origin:0 0; will-change:transform; transition:transform 1.05s cubic-bezier(.76,0,.24,1); }
+  #intro .il img{ display:block; width:100%; height:100%; object-fit:contain; opacity:0; filter:blur(10px);
+    clip-path:inset(0 100% 0 0); transition:clip-path 1.1s cubic-bezier(.16,1,.3,1), filter 1s ease, opacity .5s ease; }
+  #intro .ln{ position:absolute; left:0; right:0; bottom:-18px; height:1px; background:var(--accent); transform:scaleX(0); transform-origin:0 50%;
+    transition:transform 1.1s cubic-bezier(.16,1,.3,1) .15s, opacity .4s ease; box-shadow:0 0 12px rgba(196,168,118,.7); }
+  #intro.show .il img{ opacity:1; filter:none; clip-path:inset(0 0 0 0); }
+  #intro.show .ln{ transform:scaleX(1); }
+  #intro.fly .ibg{ opacity:0; }
+  #intro.fly .ln{ opacity:0; }
   /* ---------- Showreel: four independent horizontal carousels (one per discipline) ---------- */
   #showreel{ position:relative; z-index:1; padding:10vh 0 4vh; }
   .carousel-section{ padding:5vh 0; }
@@ -891,6 +926,8 @@
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><div class="ibg"></div><div class="il"><img src="media-logo-aty.png" alt=""><i class="ln"></i></div></div>
+
 
 <div id="cursor"></div>
 
@@ -2150,13 +2187,16 @@ window.addEventListener('DOMContentLoaded', ()=>{
     if (!ROLE.length) return;
     const media = pic.querySelector('.rl-media'), mask = pic.querySelector('.rl-mask'), bar = pic.querySelector('.rl-bar'),
           ix = pic.querySelector('.rl-hud .ix'), now = pic.querySelector('.rl-hud b'), cnt = pic.querySelector('.rl-hud .cnt'), go = pic.querySelector('.rl-go');
-    mask.innerHTML = ROLE.map((r, i) => `<div class="rl-word">${r.lines.map(l => `<span class="ln">${[...l].map((c, k) => `<span class="ch" style="--i:${k}">${esc(c)}</span>`).join('')}</span>`).join('')}</div>`).join('');
+    const touch = matchMedia('(hover:none), (pointer:coarse)').matches;
+    // phones: the footage can't be blended through the letters, so the word is drawn with its still frame as a
+    // text fill (background-clip:text) — plain lines, no per-letter layers, which that technique needs.
+    if (touch) { pic.classList.add('clip'); mask.innerHTML = ROLE.map(r => `<div class="rl-word">${r.lines.map(l => `<span class="ln">${esc(l)}</span>`).join('')}</div>`).join(''); }
+    else mask.innerHTML = ROLE.map((r, i) => `<div class="rl-word">${r.lines.map(l => `<span class="ln">${[...l].map((c, k) => `<span class="ch" style="--i:${k}">${esc(c)}</span>`).join('')}</span>`).join('')}</div>`).join('');
     const words = [...mask.querySelectorAll('.rl-word')];
     let img = null, frame = null, vt = 0, cur = -1, visible = false;
     const coverSize = (el, ar) => { const W = pic.clientWidth, H = pic.clientHeight; let w = W, h = W / ar; if (h < H) { h = H; w = H * ar; } el.style.width = w + 'px'; el.style.height = h + 'px'; };
     // phones/tablets: no live iframe behind the letters — mobile browsers draw video on a separate layer that
     // ignores the blend, so the footage would show uncut. The project's still frame (slow push-in) is used instead.
-    const touch = matchMedia('(hover:none), (pointer:coarse)').matches;
     const startVideo = i => { if (i !== cur || frame || lite() || touch || !visible) return; const p = ROLE[i].p, ar = tall(p) ? 9 / 16 : 16 / 9;
       const f = document.createElement('iframe'); f.className = 'off'; f.allow = 'autoplay; fullscreen'; f.title = p.title; f.tabIndex = -1;
       coverSize(f, ar); f.dataset.ar = ar; f.src = vimeoSrc(p, Math.floor((+p.duration || 30) * .2));
@@ -2169,6 +2209,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
       setTimeout(() => words.forEach((w, k) => { if (k !== cur) w.classList.remove('out'); }), 700);
       ix.textContent = `${String(i + 1).padStart(2, '0')} / ${String(ROLE.length).padStart(2, '0')}`;
       now.textContent = r.p.title; cnt.textContent = `${r.n} ${r.n === 1 ? 'project' : 'projects'}`; go.dataset.pid = r.p.id;
+      if (touch) words[i].style.setProperty('--img', `url("${posterOf(r.p)}")`);
       const im = new Image(); im.alt = ''; im.className = 'off'; im.src = posterOf(r.p);
       im.onload = () => { im.classList.remove('off'); const old = img; img = im; if (old && old !== im) setTimeout(() => old.remove(), 900); };
       media.appendChild(im);
@@ -2177,17 +2218,23 @@ window.addEventListener('DOMContentLoaded', ()=>{
     go.addEventListener('click', e => { e.preventDefault(); if (typeof openDetail === 'function') openDetail(go.dataset.pid); });
 
     /* ---------- geometry ---------- */
-    let vw = 0, vh = 0, base = { s: 1, x: 0, y: 0 }, endK = 1, phB = 0, phC = 0;
+    let vw = 0, vh = 0, base = { s: 1, x: 0, y: 0 }, endK = 1, phB = 0, phC = 0, band = false, PW = 0, PH = 0;
+    const hud = pic.querySelector('.rl-hud');
     const layout = () => {
       vw = document.documentElement.clientWidth || innerWidth; vh = innerHeight;
       const scrW = (SCREEN.x1 - SCREEN.x0) * IMG.w, scrH = (SCREEN.y1 - SCREEN.y0) * IMG.h;
       base.s = Math.min(Math.max(vw / IMG.w, vh / IMG.h), .94 * vw / scrW);
       base.x = vw / 2 - (SCREEN.x0 + SCREEN.x1) / 2 * IMG.w * base.s; base.y = vh / 2 - IMG.h / 2 * base.s;
       cam.style.width = IMG.w + 'px'; cam.style.height = IMG.h + 'px';
-      endK = Math.max(vw / (scrW * base.s), vh / (scrH * base.s)) * 1.002;
-      phB = vh * 1.1; phC = vh * .95 * ROLE.length;
+      // portrait phones: stop when the monitor fills the width, so the landscape picture stays landscape (no portrait crop)
+      band = touch && vw < vh;
+      endK = band ? vw / (scrW * base.s) : Math.max(vw / (scrW * base.s), vh / (scrH * base.s)) * 1.002;
+      phB = vh * (band ? .5 : 1.1); phC = vh * (band ? .8 : .95) * ROLE.length;
       section.style.height = (vh + phB + phC + vh * .2) + 'px';
-      pic.style.width = vw + 'px'; pic.style.height = vh + 'px';
+      PW = vw; PH = band ? Math.round(vw * scrH / scrW) : vh;
+      pic.style.width = PW + 'px'; pic.style.height = PH + 'px';
+      pic.classList.toggle('band', band); pic.style.setProperty('--bandH', PH + 'px');
+      if (band && hud.parentNode !== stage) { stage.appendChild(hud); stage.appendChild(bar); }
       if (frame) coverSize(frame, +frame.dataset.ar);
     };
 
@@ -2205,14 +2252,14 @@ window.addEventListener('DOMContentLoaded', ()=>{
       roomImg.style.filter = blur > .1 ? `blur(${blur.toFixed(1)}px) brightness(${(.55 + .45 * ea).toFixed(2)})` : (eb > 0 ? `brightness(${(1 - .5 * eb).toFixed(2)})` : 'none');
       ghosts.forEach((g, i) => { g.style.opacity = ((1 - ea) * .32).toFixed(3); g.style.transform = `scale(${(1 + (1 - ea) * .06 * (i + 1)).toFixed(4)})`; });
       let L = camX + SCREEN.x0 * IMG.w * k, T = camY + SCREEN.y0 * IMG.h * k, R = camX + SCREEN.x1 * IMG.w * k, B = camY + SCREEN.y1 * IMG.h * k;
-      if (eb >= .999) { L = 0; T = 0; R = vw; B = vh; }
+      if (!band && eb >= .999) { L = 0; T = 0; R = vw; B = vh; }
       L = Math.max(L, 0); T = Math.max(T, 0); R = Math.min(R, vw); B = Math.min(B, vh);
       const sw = Math.max(1, R - L), sh = Math.max(1, B - T);
       screen.style.cssText = `left:${L}px;top:${T}px;width:${sw}px;height:${sh}px;--glass:${(1 - eb).toFixed(2)}`;
-      const sc = Math.max(sw / vw, sh / vh);
-      pic.style.transform = `translate(${((sw - vw * sc) / 2).toFixed(1)}px,${((sh - vh * sc) / 2).toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      const sc = Math.max(sw / PW, sh / PH);
+      pic.style.transform = `translate(${((sw - PW * sc) / 2).toFixed(1)}px,${((sh - PH * sc) / 2).toFixed(1)}px) scale(${sc.toFixed(4)})`;
       pic.style.filter = blur > .1 ? `blur(${(blur * .6).toFixed(1)}px)` : 'none';
-      pic.style.setProperty('--hud', clamp((b - .85) / .15, 0, 1).toFixed(2));
+      pic.style.setProperty('--hud', clamp((b - .85) / .15, 0, 1).toFixed(2)); stage.style.setProperty('--hud', clamp((b - .85) / .15, 0, 1).toFixed(2));
       cap.style.opacity = (ea * (1 - clamp(b * 3, 0, 1))).toFixed(2);
       const c = clamp((y - phB) / phC, 0, 1);
       bar.style.width = (c * 100).toFixed(2) + '%';
@@ -2483,6 +2530,30 @@ window.addEventListener('DOMContentLoaded', ()=>{
     new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) stop(); })).observe(sec);
     build('all'); fit();
   } catch (err) { console.warn('timeline skipped', err); }
+})();
+</script>
+<script>
+(function(){
+  const H = document.documentElement; if (!H.classList.contains('intro-on')) return;
+  const box = document.getElementById('intro'), il = box.querySelector('.il'), img = il.querySelector('img'), nav = document.querySelector('a.brand-logo img');
+  let ended = false;
+  const end = () => { if (ended) return; ended = true; H.classList.remove('intro-on', 'intro-hold'); try { sessionStorage.setItem('atyIntro', '1'); } catch (e) {} setTimeout(() => box.remove(), 60); };
+  const run = () => {
+    if (!nav) return end();
+    const ar = (img.naturalWidth / img.naturalHeight) || 2.4;
+    const W = Math.min(innerWidth * (innerWidth < 700 ? .56 : .34), 420), Hh = W / ar, x0 = (innerWidth - W) / 2, y0 = (innerHeight - Hh) / 2;
+    il.style.cssText = `left:${x0}px;top:${y0}px;width:${W}px;height:${Hh}px`;
+    requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('show')));
+    setTimeout(() => {
+      const r = nav.getBoundingClientRect();
+      box.classList.add('fly'); H.classList.remove('intro-hold');       // hero text starts its own reveal while the logo travels
+      il.style.transform = `translate(${(r.left - x0).toFixed(1)}px,${(r.top - y0).toFixed(1)}px) scale(${(r.width / W).toFixed(4)})`;
+      setTimeout(end, 1080);
+    }, 1750);
+  };
+  if (img.complete && img.naturalWidth) run(); else { img.addEventListener('load', run, { once: true }); img.addEventListener('error', end, { once: true }); }
+  setTimeout(end, 6000);   // never block the site
+  box.addEventListener('click', end);
 })();
 </script>
 </body>
