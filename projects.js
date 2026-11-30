@@ -2,8 +2,10 @@
 window.PROJECTS_DATA = [
   {"id": "selected-film", "title": "Umrah & Visit Forum", "discipline": "film", "vimeo": {"id": "1112641202", "aspect": "16:9"}, "projectType": "Filmmaker", "duration": 81, "subtitle": "Medina"},
   {"id": "v1244019008-film", "title": "Ashtaq", "discipline": "film", "vimeo": {"id": "1244019008", "aspect": "16:9"}, "projectType": "Filmmaker", "duration": 237, "subtitle": "Hamada Helal & Wael Al Fashny"},
+  {"id": "v1251455246", "title": "ICON MEP Solutions", "discipline": "film", "vimeo": {"id": "1251455246", "aspect": "16:9"}, "projectType": "Filmmaker", "duration": 175, "subtitle": "Documentary · Marina"},
   {"id": "v873673924", "title": "Mohamed Ramadan", "discipline": "film", "vimeo": {"id": "873673924", "aspect": "16:9"}, "projectType": "Filmmaker", "duration": 96, "subtitle": "Concert · Aswan"},
   {"id": "v830872740", "title": "Camel Racing", "discipline": "film", "vimeo": {"id": "830872740", "aspect": "16:9"}, "projectType": "Filmmaker", "duration": 84, "subtitle": "Al-Arish · North Sinai · 2023"},
+  {"id": "v1251457520", "title": "GABTIC", "discipline": "film", "vimeo": {"id": "1251457520", "aspect": "16:9"}, "projectType": "Filmmaker", "duration": 50, "subtitle": "ASHRAE Exhibition"},
   {"id": "v936409710", "title": "Heaven Dental Clinic", "discipline": "film", "vimeo": {"id": "936409710", "aspect": "16:9"}, "projectType": "Filmmaker", "duration": 44},
   {"id": "v666304578", "title": "Ngm El Arab", "discipline": "film", "vimeo": {"id": "666304578", "aspect": "16:9"}, "projectType": "Filmmaker", "duration": 42, "subtitle": "2021"},
   {"id": "v1244024762", "title": "Twenty Two", "discipline": "editing", "vimeo": {"id": "1244024762", "aspect": "16:9"}, "projectType": "Editing", "duration": 52, "subtitle": "Carpet Factory"},
