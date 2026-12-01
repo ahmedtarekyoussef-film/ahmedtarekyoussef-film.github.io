@@ -1012,7 +1012,6 @@
   .rz-half{ position:absolute; inset:0; overflow:hidden; opacity:0; will-change:transform; }
   .rz-half.l{ clip-path:inset(0 calc(100% - var(--cx,50%)) 0 0); }
   .rz-half.r{ clip-path:inset(0 0 0 var(--cx,50%)); }
-  .rz-half > *{ position:absolute !important; inset:0 !important; transition:none !important; }
   .rz-half .edge{ position:absolute; top:0; bottom:0; width:2px; left:calc(var(--cx,50%) - 1px); background:linear-gradient(180deg,transparent,rgba(255,236,200,.9),transparent); box-shadow:0 0 24px 4px rgba(196,168,118,.55); z-index:5; }
   .rz-gap{ position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); text-align:center; opacity:0; white-space:nowrap; }
   .rz-gap small{ display:block; font-family:'Space Grotesk',sans-serif; font-size:.68rem; letter-spacing:.34em; color:var(--accent); margin-bottom:1.1rem; }
@@ -1343,7 +1342,7 @@
 </div>
 
 <a class="wa" href="https://wa.me/201142734429?text=Hi%20Ahmed%2C%20I%20saw%20your%20portfolio" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43s.17-.25.25-.41c.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg></i><span>WhatsApp</span></a>
-<script src="projects.js?v=20261201c"></script>
+<script src="projects.js?v=20261201d"></script>
 <script>
 /* =========================================================================
    HERO BACKGROUND MEDIA
@@ -1439,7 +1438,7 @@ const PROJECTS_BUILTIN = [
     mediaType: "placeholder", image: null, video: null, poster: null, hoverPreview: false, animation: "cinematic-parallax", tools: [], description: "", extra: [] },
   { id: "selected-ai", title: "Anua", discipline: "ai", vimeo: { id: "1244025482", aspect: "9:16" }, projectType: "AI", roles: [], year: "", client: null,
     mediaType: "placeholder", image: null, video: null, poster: null, hoverPreview: false, animation: "cinematic-parallax", tools: [], description: "", extra: [] },
-  { id: "v1244025481", title: "Villa El 7arthia AI", discipline: "ai", vimeo: { id: "1244025481", aspect: "9:16" }, projectType: "AI", roles: [], year: "", client: null,
+  { id: "v1244025481", title: "Villa Al Harthiya", discipline: "ai", vimeo: { id: "1244025481", aspect: "9:16" }, projectType: "AI", roles: [], year: "", client: null,
     mediaType: "placeholder", image: null, video: null, poster: null, hoverPreview: false, animation: "cinematic-parallax", tools: [], description: "", extra: [] },
   { id: "v1244025480", title: "Abaya", discipline: "ai", vimeo: { id: "1244025480", aspect: "9:16" }, projectType: "AI", roles: [], year: "", client: null,
     mediaType: "placeholder", image: null, video: null, poster: null, hoverPreview: false, animation: "cinematic-parallax", tools: [], description: "", extra: [] },
@@ -2881,11 +2880,20 @@ window.addEventListener('DOMContentLoaded', ()=>{
     // the two halves are copies of the live hero picture, frozen at the moment of the cut
     function freeze(){
       const src = document.getElementById('heroBg'); if (!src) return;
-      [L, R].forEach(h => { h.innerHTML = ''; const c = src.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-        c.style.transform = getComputedStyle(src).transform; const sc = src.querySelector('.hero-bg-scale'), cs = c.querySelector('.hero-bg-scale');
-        if (sc && cs) { cs.style.animation = 'none'; cs.style.transform = getComputedStyle(sc).transform; }
-        const pv = src.querySelector('.hero-bg-parallax'), cp = c.querySelector('.hero-bg-parallax'); if (pv && cp) cp.style.transform = pv.style.transform;
-        c.querySelectorAll('video').forEach(v => { v.muted = true; v.play && v.play().catch(()=>{}); });
+      const sr = src.getBoundingClientRect(), hr = st.getBoundingClientRect();
+      const PROPS = ['transform','transform-origin','object-position','object-fit','opacity','filter','top','left','right','bottom','width','height','background-image','background-position','background-size'];
+      const srcEls = [src, ...src.querySelectorAll('*')];
+      [L, R].forEach(h => { h.innerHTML = ''; const c = src.cloneNode(true); const cEls = [c, ...c.querySelectorAll('*')];
+        // copy the live computed look element by element, so the copy sits exactly where the hero picture is (no jump at the cut)
+        srcEls.forEach((o, k) => { const n = cEls[k]; if (!n || !n.style) return; const cs = getComputedStyle(o);
+          PROPS.forEach(pr => { const v = cs.getPropertyValue(pr); if (v) n.style.setProperty(pr, v, 'important'); });
+          n.style.setProperty('animation', 'none', 'important'); n.style.setProperty('transition', 'none', 'important');
+          if (n.removeAttribute) n.removeAttribute('id'); });
+        c.style.setProperty('position', 'absolute', 'important'); c.style.setProperty('inset', 'auto', 'important');
+        c.style.setProperty('left', (sr.left - hr.left) + 'px', 'important'); c.style.setProperty('top', (sr.top - hr.top) + 'px', 'important');
+        c.style.setProperty('width', sr.width + 'px', 'important'); c.style.setProperty('height', sr.height + 'px', 'important');
+        c.style.setProperty('transform', 'none', 'important');
+        c.querySelectorAll('video').forEach((v, k) => { const ov = src.querySelectorAll('video')[k]; v.muted = true; try { if (ov) v.currentTime = ov.currentTime; } catch(e){} });
         h.appendChild(c); const e = document.createElement('i'); e.className = 'edge'; h.appendChild(e); });
     }
     let wasCut = false, ticking = false;
