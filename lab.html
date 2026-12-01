@@ -2373,7 +2373,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
 
     /* ---------- roles (the picture) ---------- */
     const ROLE = [['film', ['Filmmaker']], ['editing', ['Editor']], ['ai', ['AI', 'Creative']], ['3d', ['3D', 'Artist']]]
-      .map(([d, lines]) => ({ d, lines, p: PROJECTS.find(p => p.discipline === d && p.vimeo && p.vimeo.id), n: PROJECTS.filter(p => p.discipline === d).length }))
+      .map(([d, lines]) => ({ d, lines, p: (PROJECTS.find(p => p.discipline === d && p.vimeo && ({ editing:'1244178594' })[d] === p.vimeo.id) || PROJECTS.find(p => p.discipline === d && p.vimeo && p.vimeo.id)), n: PROJECTS.filter(p => p.discipline === d).length }))
       .filter(r => r.p);
     if (!ROLE.length) return;
     const media = pic.querySelector('.rl-media'), mask = pic.querySelector('.rl-mask'), bar = pic.querySelector('.rl-bar'),
@@ -2402,7 +2402,8 @@ window.addEventListener('DOMContentLoaded', ()=>{
       x.globalCompositeOperation = 'source-in';
       const im = getPic(i);
       if (im.complete && im.naturalWidth) { const ar = im.naturalWidth / im.naturalHeight; let w = cw * 1.16, h = w / ar; if (h < ch * 1.16) { h = ch * 1.16; w = h * ar; }
-        const px = (cw - w) / 2 + Math.sin(panT / 2600) * (w - cw) / 2.2, py = (ch - h) / 2; x.drawImage(im, px, py, w, h); }
+        const px = (cw - w) / 2 + Math.sin(panT / 2600) * (w - cw) / 2.2, py = (ch - h) / 2; x.drawImage(im, px, py, w, h);
+        x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(214,190,146,.16)'; x.fillRect(0,0,cw,ch); }
       else { const g = x.createLinearGradient(0,0,cw,ch); g.addColorStop(0,'#b0925e'); g.addColorStop(1,'#3a3024'); x.fillStyle = g; x.fillRect(0,0,cw,ch); }
       x.globalCompositeOperation = 'source-over'; }
     if (touch) {
@@ -2518,7 +2519,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
     const roles = document.getElementById('roles');
     if (roles) {
       const ROLE = [['film', ['Filmmaker']], ['editing', ['Editor']], ['ai', ['AI', 'Creative']], ['3d', ['3D', 'Artist']]]
-        .map(([d, lines]) => ({ d, lines, p: PROJECTS.find(p => p.discipline === d && p.vimeo && p.vimeo.id), n: PROJECTS.filter(p => p.discipline === d).length }))
+        .map(([d, lines]) => ({ d, lines, p: (PROJECTS.find(p => p.discipline === d && p.vimeo && ({ editing:'1244178594' })[d] === p.vimeo.id) || PROJECTS.find(p => p.discipline === d && p.vimeo && p.vimeo.id)), n: PROJECTS.filter(p => p.discipline === d).length }))
         .filter(r => r.p);
       const stage = roles.querySelector('.rl-stage'), media = roles.querySelector('.rl-media'), mask = roles.querySelector('.rl-mask'),
             bar = roles.querySelector('.rl-bar'), ix = roles.querySelector('.rl-hud .ix'), now = roles.querySelector('.rl-hud b'),
