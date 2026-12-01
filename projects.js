@@ -12,7 +12,7 @@ window.PROJECTS_DATA = [
   {"id": "v1244024762", "title": "Twenty Two", "discipline": "editing", "vimeo": {"id": "1244024762", "aspect": "16:9"}, "projectType": "Editing", "duration": 52, "subtitle": "Carpet Factory"},
   {"id": "v1244178594", "title": "Twenty Two", "discipline": "editing", "vimeo": {"id": "1244178594", "aspect": "16:9"}, "projectType": "Editing", "duration": 30, "subtitle": "Curtains Factory"},
   {"id": "v1244021887", "title": "Zodiac", "discipline": "editing", "vimeo": {"id": "1244021887", "aspect": "16:9"}, "projectType": "Editing", "duration": 62, "subtitle": "Interior Design"},
-  {"id": "v1251464541", "title": "Integrity", "discipline": "film", "vimeo": {"id": "1251464541", "aspect": "9:16"}, "projectType": "Filmmaker", "duration": 43, "subtitle": "Design & Build · Ena Walk 21-1"},
+  {"id": "v1251464541", "title": "Integrity", "discipline": "film", "vimeo": {"id": "1251464541", "aspect": "9:16"}, "projectType": "Filmmaker", "duration": 43, "subtitle": "Design & Build · Ena Walk"},
   {"id": "v1244027480", "title": "ACACIA Investment", "discipline": "film", "vimeo": {"id": "1244027480", "aspect": "9:16"}, "projectType": "Filmmaker", "duration": 65},
   {"id": "v666304578", "title": "Ngm El Arab", "discipline": "film", "vimeo": {"id": "666304578", "aspect": "16:9"}, "projectType": "Filmmaker", "duration": 42, "subtitle": "2021"},
   {"id": "v762968709", "title": "Medical Convoy", "discipline": "editing", "vimeo": {"id": "762968709", "aspect": "16:9"}, "projectType": "Editing", "duration": 37, "subtitle": "Al-Arish"},
