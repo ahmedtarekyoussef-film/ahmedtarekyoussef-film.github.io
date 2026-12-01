@@ -955,6 +955,7 @@
   .cl-track img{ height:clamp(30px,3.6vw,46px); width:auto; opacity:.42; filter:drop-shadow(0 0 0 transparent); transition:opacity .5s var(--ease), transform .5s var(--ease); }
   .cl-track img.tall{ height:clamp(44px,5vw,64px); }
   .cl-track img.short{ height:clamp(24px,2.7vw,34px); }
+  .cl-track img.xl{ height:clamp(62px,7vw,92px); }
   .cl-track img:hover{ opacity:1; transform:translateY(-2px); }
   @keyframes clRun{ to{ transform:translateX(-50%); } }
   @media (max-width:760px){
@@ -2782,9 +2783,9 @@ window.addEventListener('DOMContentLoaded', ()=>{
 
   /* --- clients rail (real logos taken from the client's own films / official sites) --- */
   try {
-    const L = [['maddah','El Maddah'],['acacia','ACACIA',1],['gabtic','GABTIC Engineering & Supplies'],['keys','Keys Agency',1],['leaves','Leaves Natural Source'],['zds','ZDS Media Agency',2],['icon','ICON MEP Solutions'],['madxia','Madxia Pharmaceuticals',1],['estate22','22 Estate',1],['petrokima','PETROKIMA'],['glimmerz','GLIMMERZ'],['integrity','Integrity Design & Build'],['gothick','Go Thick · Hair Daily']];
+    const L = [['maddah','El Maddah'],['acacia','ACACIA',1],['gabtic','GABTIC Engineering & Supplies'],['keys','Keys Agency',3],['leaves','Leaves Natural Source'],['zds','ZDS Media Agency',2],['icon','ICON MEP Solutions'],['madxia','Madxia Pharmaceuticals',1],['estate22','22 Estate',1],['petrokima','PETROKIMA'],['glimmerz','GLIMMERZ'],['integrity','Integrity Design & Build'],['gothick','Go Thick · Hair Daily']];
     const tr = document.querySelector('.cl-track');
-    if (tr) { const one = L.map(([f,a,t]) => `<img src="media-logo-${f}.png" alt="${a}"${t===1?' class="tall"':t===2?' class="short"':''} loading="lazy" decoding="async">`).join('');
+    if (tr) { const one = L.map(([f,a,t]) => `<img src="media-logo-${f}.png" alt="${a}"${t===1?' class="tall"':t===2?' class="short"':t===3?' class="xl"':''} loading="lazy" decoding="async">`).join('');
       tr.innerHTML = one + one.replace(/alt="[^"]*"/g,'alt="" aria-hidden="true"'); }
   } catch(e){}
 
@@ -2879,22 +2880,25 @@ window.addEventListener('DOMContentLoaded', ()=>{
     const pad = n => String(n).padStart(2,'0');
     // the two halves are copies of the live hero picture, frozen at the moment of the cut
     function freeze(){
-      const src = document.getElementById('heroBg'); if (!src) return;
-      const sr = src.getBoundingClientRect(), hr = st.getBoundingClientRect();
-      const PROPS = ['transform','transform-origin','object-position','object-fit','opacity','filter','top','left','right','bottom','width','height','background-image','background-position','background-size'];
-      const srcEls = [src, ...src.querySelectorAll('*')];
-      [L, R].forEach(h => { h.innerHTML = ''; const c = src.cloneNode(true); const cEls = [c, ...c.querySelectorAll('*')];
-        // copy the live computed look element by element, so the copy sits exactly where the hero picture is (no jump at the cut)
-        srcEls.forEach((o, k) => { const n = cEls[k]; if (!n || !n.style) return; const cs = getComputedStyle(o);
-          PROPS.forEach(pr => { const v = cs.getPropertyValue(pr); if (v) n.style.setProperty(pr, v, 'important'); });
-          n.style.setProperty('animation', 'none', 'important'); n.style.setProperty('transition', 'none', 'important');
-          if (n.removeAttribute) n.removeAttribute('id'); });
-        c.style.setProperty('position', 'absolute', 'important'); c.style.setProperty('inset', 'auto', 'important');
-        c.style.setProperty('left', (sr.left - hr.left) + 'px', 'important'); c.style.setProperty('top', (sr.top - hr.top) + 'px', 'important');
-        c.style.setProperty('width', sr.width + 'px', 'important'); c.style.setProperty('height', sr.height + 'px', 'important');
-        c.style.setProperty('transform', 'none', 'important');
-        c.querySelectorAll('video').forEach((v, k) => { const ov = src.querySelectorAll('video')[k]; v.muted = true; try { if (ov) v.currentTime = ov.currentTime; } catch(e){} });
-        h.appendChild(c); const e = document.createElement('i'); e.className = 'edge'; h.appendChild(e); });
+      // rebuild the hero picture from what is actually on screen right now: same file, same on-screen box,
+      // same crop and the same darkening on top — so the two halves land exactly where the picture was
+      const bg = document.getElementById('heroBg'); if (!bg) return;
+      const media = bg.querySelector('.hero-bg-parallax img, .hero-bg-parallax video'), ovl = bg.querySelector('.hero-bg-overlay');
+      const hr = st.getBoundingClientRect(), br = bg.getBoundingClientRect();
+      const filt = [bg, ...bg.querySelectorAll('.hero-bg-scale, .hero-bg-parallax'), media].filter(Boolean).map(e => getComputedStyle(e).filter).filter(f => f && f !== 'none').join(' ');
+      [L, R].forEach(h => {
+        h.innerHTML = '';
+        const box = document.createElement('div'); box.style.cssText = `position:absolute;left:${br.left - hr.left}px;top:${br.top - hr.top}px;width:${br.width}px;height:${br.height}px;overflow:hidden;background:${getComputedStyle(bg).backgroundColor}`;
+        if (media) {
+          const mr = media.getBoundingClientRect(), mcs = getComputedStyle(media), im = document.createElement('img');
+          im.src = media.currentSrc || media.src || media.poster || ''; im.alt = ''; im.decoding = 'sync';
+          im.style.cssText = `position:absolute;left:${mr.left - br.left}px;top:${mr.top - br.top}px;width:${mr.width}px;height:${mr.height}px;max-width:none;object-fit:${mcs.objectFit};object-position:${mcs.objectPosition};${filt ? 'filter:' + filt + ';' : ''}`;
+          box.appendChild(im);
+        }
+        if (ovl) { const oc = getComputedStyle(ovl), o = document.createElement('div'); const or = ovl.getBoundingClientRect();
+          o.style.cssText = `position:absolute;left:${or.left - br.left}px;top:${or.top - br.top}px;width:${or.width}px;height:${or.height}px;opacity:${oc.opacity}`;
+          o.style.backgroundImage = oc.backgroundImage; box.appendChild(o); }
+        h.appendChild(box); const e = document.createElement('i'); e.className = 'edge'; h.appendChild(e); });
     }
     let wasCut = false, ticking = false;
     function frame(){
@@ -2910,7 +2914,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
       const f = Math.round(run * 12 * 25 + pre * 48); tc.textContent = `00:00:${pad(Math.floor(f / 25))}:${pad(f % 25)}`;
       ph.classList.toggle('arm', r > .3 && r < .46);
       const cut = r >= .4;
-      if (cut && !wasCut) { freeze(); flash.animate([{opacity:.0},{opacity:.85},{opacity:0}], {duration:260, easing:'ease-out'}); if (window.atySfx) atySfx.cut(); st.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}], {duration:180}); }
+      if (cut && !wasCut) { freeze(); flash.animate([{opacity:.0},{opacity:.85},{opacity:0}], {duration:260, easing:'ease-out'}); if (window.atySfx) atySfx.cut(); }
       wasCut = cut;
       // split
       const s = ease(clamp((r - .44) / .44, 0, 1));
