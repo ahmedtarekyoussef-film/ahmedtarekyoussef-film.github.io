@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <script>/* intro: logo first, then it flies into the nav. Once per visit; skipped for reduced motion and deep links */
-(function(){try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash&&!sessionStorage.getItem('atyIntro'))document.documentElement.classList.add('intro-on','intro-hold');}catch(e){}})();</script>
+(function(){try{var f=/[?&]intro=/.test(location.search);if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&(f||(!location.hash&&!sessionStorage.getItem('atyIntro'))))document.documentElement.classList.add('intro-on','intro-hold');}catch(e){}})();</script>
 
 <meta name="robots" content="noindex,nofollow">
 <meta charset="UTF-8">
@@ -608,6 +608,55 @@
   #intro.show .ln{ transform:scaleX(1); }
   #intro.fly .ibg{ opacity:0; }
   #intro.fly .ln{ opacity:0; }
+  a.brand-logo img{ transition:opacity .6s ease; }
+  /* ---------- Intro modes: iris / slate / reel (picked by INTRO_MODE or ?intro=) ---------- */
+  #intro .iris-cv{ position:absolute; inset:0; display:block; }
+  #intro .skip{ position:absolute; right:max(18px, env(safe-area-inset-right)); bottom:max(18px, env(safe-area-inset-bottom)); z-index:5; font:500 10px/1 'Space Grotesk',sans-serif; letter-spacing:.24em;
+    color:rgba(243,241,234,.55); background:none; border:0; padding:12px 6px; cursor:pointer; }
+  #intro .flash{ position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; z-index:4; }
+  /* slate */
+  html.intro-on #intro.m-slate{ background:var(--bg); display:flex; align-items:center; justify-content:center; }
+  html.intro-on #intro.m-slate.cut{ background:transparent; }
+  #intro .sl{ position:relative; width:min(88vw, 640px); color:var(--fg); font-family:'Space Grotesk',sans-serif; opacity:0; transform:translateY(26px) scale(.94);
+    transition:opacity .45s ease, transform .6s cubic-bezier(.16,1,.3,1); }
+  #intro.in .sl{ opacity:1; transform:none; }
+  #intro.hit .sl{ animation:slHit .16s ease-out; }
+  @keyframes slHit{ 30%{ transform:translateY(4px); } }
+  #intro .sl-st{ height:clamp(26px, 6vw, 40px); background:repeating-linear-gradient(-56deg, #F3F1EA 0 clamp(18px,4vw,26px), #0E0E0D 0 clamp(36px,8vw,52px)); border:1.5px solid #F3F1EA; }
+  #intro .sl-arm{ position:absolute; left:0; right:0; top:0; transform-origin:0 100%; transform:translateY(-100%) rotate(-16deg); transition:transform .5s cubic-bezier(.3,0,.3,1); }
+  #intro .sl-arm .sl-st{ background:repeating-linear-gradient(56deg, #F3F1EA 0 clamp(18px,4vw,26px), #0E0E0D 0 clamp(36px,8vw,52px)); }
+  #intro .sl-arm::before{ content:''; position:absolute; left:-7px; bottom:-7px; width:14px; height:14px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 3px #0A0A09; z-index:2; }
+  #intro.up .sl-arm{ transform:translateY(-100%) rotate(-27deg); }
+  #intro.clap .sl-arm{ transform:translateY(-100%) rotate(0deg); transition:transform .11s cubic-bezier(.6,0,1,1); }
+  #intro .sl-body{ background:#111110; border:1.5px solid #F3F1EA; border-top:0; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); }
+  #intro .sl-body > div{ border-top:1px solid rgba(243,241,234,.38); padding:clamp(9px,2vw,14px) clamp(10px,2.2vw,16px); min-width:0; }
+  #intro .sl-body > div + div{ border-left:1px solid rgba(243,241,234,.38); }
+  #intro .sl-body .w{ grid-column:1 / -1; border-left:0 !important; }
+  #intro .sl-body span{ display:block; font-size:clamp(8px,1.9vw,10px); letter-spacing:.22em; color:var(--fg-faint); text-transform:uppercase; margin-bottom:6px; }
+  #intro .sl-body b{ display:block; font-weight:600; font-size:clamp(15px,3.6vw,24px); letter-spacing:.02em; line-height:1.05; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #intro .sl-body .w b{ font-size:clamp(19px,5vw,34px); letter-spacing:-.01em; }
+  #intro .sl-body .g b{ color:var(--accent); }
+  /* reel */
+  #intro.m-reel{ background:#000; }
+  #intro .ir-f{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transform:scale(1.07); }
+  #intro .ir-f.on{ opacity:1; transform:scale(1); transition:transform .5s linear; }
+  #intro.done .ir-f{ display:none; }
+  #intro .ir-lb{ position:absolute; left:0; right:0; height:var(--lb, 12vh); background:#000; z-index:2; transition:transform .8s cubic-bezier(.76,0,.24,1); }
+  #intro .ir-lb.t{ top:0; } #intro .ir-lb.b{ bottom:0; }
+  #intro.open .ir-lb.t{ transform:translateY(-100%); } #intro.open .ir-lb.b{ transform:translateY(100%); }
+  #intro.m-reel.done{ background:transparent; }
+  #intro .ir-hud{ position:absolute; left:0; right:0; z-index:3; display:flex; justify-content:space-between; align-items:center; gap:16px; padding:0 clamp(16px,4vw,40px);
+    font:500 clamp(9px,2.3vw,11px)/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; letter-spacing:.16em; color:rgba(243,241,234,.8); text-transform:uppercase; transition:opacity .3s; }
+  #intro .ir-hud.t{ top:calc(var(--lb, 12vh) / 2 - 5px); } #intro .ir-hud.b{ bottom:calc(var(--lb, 12vh) / 2 - 5px); }
+  #intro .ir-hud .tc{ color:var(--accent); } #intro .ir-hud .rec::before{ content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:#E5484D; margin-right:8px; animation:recBlink 1s steps(1) infinite; }
+  #intro .ir-hud .nm{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; text-align:right; }
+  #intro.done .ir-hud{ opacity:0; }
+  @keyframes recBlink{ 50%{ opacity:0; } }
+  /* preview switcher (only with ?intro=) */
+  .intro-pick{ position:fixed; left:50%; bottom:max(16px, env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:10001; display:flex; gap:4px; padding:5px; border-radius:30px;
+    background:rgba(16,16,15,.9); border:1px solid rgba(196,168,118,.4); font:500 13px/1 system-ui,sans-serif; direction:rtl; }
+  .intro-pick a{ color:var(--fg); text-decoration:none; padding:10px 14px; border-radius:24px; white-space:nowrap; }
+  .intro-pick a.on{ background:var(--accent); color:#111; font-weight:600; }
   /* ---------- WhatsApp: always one tap away ---------- */
   .wa{ position:fixed; right:max(22px, env(safe-area-inset-right)); bottom:max(22px, env(safe-area-inset-bottom)); z-index:300; display:flex; align-items:center; gap:.7rem;
     height:54px; padding:0 0 0 0; border-radius:28px; background:rgba(14,14,13,.82); border:1px solid rgba(196,168,118,.55); color:var(--fg);
@@ -2753,26 +2802,168 @@ window.addEventListener('DOMContentLoaded', ()=>{
 </script>
 <script>
 (function(){
+  /* Site intro. INTRO_MODE picks it: 'logo' (ATY flies into the nav), 'iris', 'slate' or 'reel'. ?intro=<mode> previews one. */
+  const INTRO_MODE = 'logo';
   const H = document.documentElement; if (!H.classList.contains('intro-on')) return;
-  const box = document.getElementById('intro'), il = box.querySelector('.il'), img = il.querySelector('img'), nav = document.querySelector('a.brand-logo img');
+  const box = document.getElementById('intro'); if (!box) return;
+  const qMode = (location.search.match(/[?&]intro=(\w+)/) || [])[1];
+  const MODES = ['logo', 'iris', 'slate', 'reel'];
+  let mode = MODES.includes(qMode) ? qMode : INTRO_MODE;
   let ended = false;
-  const end = () => { if (ended) return; ended = true; H.classList.remove('intro-on', 'intro-hold'); try { sessionStorage.setItem('atyIntro', '1'); } catch (e) {} setTimeout(() => box.remove(), 60); };
-  const run = () => {
-    if (!nav) return end();
-    const ar = (img.naturalWidth / img.naturalHeight) || 2.4;
-    const W = Math.min(innerWidth * (innerWidth < 700 ? .56 : .34), 420), Hh = W / ar, x0 = (innerWidth - W) / 2, y0 = (innerHeight - Hh) / 2;
-    il.style.cssText = `left:${x0}px;top:${y0}px;width:${W}px;height:${Hh}px`;
-    requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('show')));
-    setTimeout(() => {
-      const r = nav.getBoundingClientRect();
-      box.classList.add('fly'); H.classList.remove('intro-hold');       // hero text starts its own reveal while the logo travels
-      il.style.transform = `translate(${(r.left - x0).toFixed(1)}px,${(r.top - y0).toFixed(1)}px) scale(${(r.width / W).toFixed(4)})`;
-      setTimeout(end, 1080);
-    }, 1750);
-  };
-  if (img.complete && img.naturalWidth) run(); else { img.addEventListener('load', run, { once: true }); img.addEventListener('error', end, { once: true }); }
-  setTimeout(end, 6000);   // never block the site
+  const end = () => { if (ended) return; ended = true; H.classList.remove('intro-on', 'intro-hold'); try { sessionStorage.setItem('atyIntro', '1'); } catch (e) {} box.style.pointerEvents = 'none'; setTimeout(() => box.remove(), 60); };
+  const reveal = () => H.classList.remove('intro-hold');
+  const later = (ms, f) => setTimeout(() => { if (!ended) f(); }, ms);
+  setTimeout(end, 7000);   // never block the site
   box.addEventListener('click', end);
+
+  if (qMode) {   // preview switcher, only when ?intro= is in the address
+    const lab = { iris:'١ العدسة', slate:'٢ الكلاكيت', reel:'٣ الريل', logo:'القديمة' };
+    const nav = document.createElement('nav'); nav.className = 'intro-pick';
+    nav.innerHTML = ['iris','slate','reel','logo'].map(k => `<a href="?intro=${k}"${k === mode ? ' class="on"' : ''}>${lab[k]}</a>`).join('');
+    document.body.appendChild(nav);
+  }
+
+  const skip = () => { const b = document.createElement('button'); b.className = 'skip'; b.type = 'button'; b.textContent = 'SKIP'; box.appendChild(b); };
+
+  /* ---------- logo: the ATY mark appears centre-screen, then flies into the nav ---------- */
+  function logo(){
+    const il = box.querySelector('.il'), img = il && il.querySelector('img'), nav = document.querySelector('a.brand-logo img');
+    if (!il || !img) return end();
+    const run = () => {
+      if (!nav) return end();
+      const ar = (img.naturalWidth / img.naturalHeight) || 2.4;
+      const W = Math.min(innerWidth * (innerWidth < 700 ? .56 : .34), 420), Hh = W / ar, x0 = (innerWidth - W) / 2, y0 = (innerHeight - Hh) / 2;
+      il.style.cssText = `left:${x0}px;top:${y0}px;width:${W}px;height:${Hh}px`;
+      requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('show')));
+      later(1750, () => {
+        const r = nav.getBoundingClientRect();
+        box.classList.add('fly'); reveal();
+        il.style.transform = `translate(${(r.left - x0).toFixed(1)}px,${(r.top - y0).toFixed(1)}px) scale(${(r.width / W).toFixed(4)})`;
+        later(1080, end);
+      });
+    };
+    if (img.complete && img.naturalWidth) run(); else { img.addEventListener('load', run, { once: true }); img.addEventListener('error', end, { once: true }); }
+  }
+
+  /* ---------- iris: lens aperture blades open on the hero while it pulls focus ---------- */
+  function iris(){
+    box.className = 'm-iris'; box.innerHTML = '<canvas class="iris-cv"></canvas>'; box.style.background = '#0b0b0a'; skip();
+    const cv = box.querySelector('canvas'), c = cv.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = innerWidth, h = innerHeight; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const N = 9, X = w / 2, Y = h / 2, FAR = Math.hypot(w, h) * 1.5, RMAX = Math.hypot(w, h) / 2 / Math.cos(Math.PI / N) + 6;
+    const bg = document.getElementById('heroBg'), soft = w > 700;
+    if (bg) { bg.style.transition = 'none'; bg.style.transform = 'scale(1.14)'; if (soft) bg.style.filter = 'blur(10px)'; }
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const draw = (r, rot) => {
+      c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+      const P = [], D = [];
+      for (let i = 0; i < N; i++) { const a = rot + i * 2 * Math.PI / N; P.push([X + r * Math.cos(a), Y + r * Math.sin(a)]); const e = a + Math.PI / N + Math.PI / 2; D.push([Math.cos(e), Math.sin(e)]); }
+      for (let i = 0; i < N; i++) {   // blade i: edge P[i]-P[i+1] plus the two rays that continue the polygon's edges outward
+        const A = P[i], B = P[(i + 1) % N], dA = D[(i - 1 + N) % N], dB = D[i];
+        c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.lineTo(B[0] + dB[0] * FAR, B[1] + dB[1] * FAR); c.lineTo(A[0] + dA[0] * FAR, A[1] + dA[1] * FAR); c.closePath();
+        const g = c.createLinearGradient(B[0], B[1], B[0] + dB[0] * 600, B[1] + dB[1] * 600);
+        g.addColorStop(0, i % 2 ? '#1b1a17' : '#161512'); g.addColorStop(1, '#0b0b0a');
+        c.fillStyle = g; c.fill();
+        c.strokeStyle = 'rgba(196,168,118,.28)'; c.lineWidth = 1; c.beginPath(); c.moveTo(B[0], B[1]); c.lineTo(B[0] + dB[0] * FAR, B[1] + dB[1] * FAR); c.stroke();
+      }
+      if (r > 1.5) {
+        c.beginPath(); P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath();
+        c.shadowColor = 'rgba(196,168,118,.9)'; c.shadowBlur = 14; c.strokeStyle = 'rgba(226,201,150,.85)'; c.lineWidth = 1.4; c.stroke(); c.shadowBlur = 0;
+      }
+    };
+    const t0 = performance.now(), PIN = 420, OPEN = 1300, ROT0 = -.35;
+    let pulled = false;
+    const tick = now => {
+      if (ended) return;
+      const t = now - t0;
+      if (t < PIN) { draw(3 * Math.min(1, t / PIN), ROT0); }
+      else {
+        const p = Math.min(1, (t - PIN) / OPEN), e = ease(p); box.style.background = 'transparent';
+        draw(3 + e * RMAX, ROT0 + e * 1.05);
+        if (!pulled && p > .28) { pulled = true; reveal(); if (bg) { bg.style.transition = 'transform 1.5s cubic-bezier(.16,1,.3,1), filter 1.1s ease'; bg.style.transform = 'scale(1)'; bg.style.filter = ''; } }
+        if (p >= 1) { if (bg) later(1600, () => { bg.style.transition = ''; }); return end(); }
+      }
+      requestAnimationFrame(tick);
+    };
+    draw(0.01, ROT0); requestAnimationFrame(tick);
+    box.addEventListener('click', () => { if (bg) { bg.style.transition = ''; bg.style.transform = 'scale(1)'; bg.style.filter = ''; } });
+  }
+
+  /* ---------- slate: a clapperboard with real credits claps, then hard cut to the site ---------- */
+  function slate(){
+    const d = new Date(), dd = n => String(n).padStart(2, '0'), date = `${dd(d.getDate())}·${dd(d.getMonth() + 1)}·${String(d.getFullYear()).slice(2)}`;
+    box.className = 'm-slate';
+    box.innerHTML = `<div class="sl" role="img" aria-label="Slate: Ahmed Tarek Youssef">
+      <div class="sl-arm"><div class="sl-st"></div></div>
+      <div class="sl-st"></div>
+      <div class="sl-body">
+        <div class="w"><span>Prod.</span><b>AHMED TAREK YOUSSEF</b></div>
+        <div><span>Roll</span><b>A001</b></div><div><span>Scene</span><b>01</b></div><div class="g"><span>Take</span><b>01</b></div>
+        <div class="w"><span>Director · DOP · Editor</span><b>AHMED TAREK</b></div>
+        <div><span>Date</span><b>${date}</b></div><div><span>FPS</span><b>25</b></div><div><span>Format</span><b>4K</b></div>
+      </div></div><div class="flash"></div>`;
+    skip();
+    const fl = box.querySelector('.flash');
+    requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('in')));
+    later(520, () => box.classList.add('up'));
+    later(1250, () => box.classList.add('clap'));
+    later(1360, () => { box.classList.add('hit'); try { window.atySfx && window.atySfx.cut && window.atySfx.cut(); } catch (e) {}
+      fl.animate([{ opacity: .42 }, { opacity: 0 }], { duration: 160, easing: 'ease-out' }); });
+    later(1720, () => { box.querySelector('.sl').remove(); box.classList.add('cut'); reveal(); later(80, end); });   // the cut: no fade
+  }
+
+  /* ---------- reel: hard cuts through frames of real projects, then the letterbox opens on the site ---------- */
+  function reel(){
+    const V = 'https://i.vimeocdn.com/video/', S = innerHeight > innerWidth ? '-d_540x960' : '-d_960x540';   // phones get a portrait crop
+    const F = [
+      ['1675923511-57e7f638438ebe25c3bb630e1b7c8bf242aea18241006f313477f8cced55fa5a', 'Camel Racing · Al-Arish'],
+      ['2050948573-2c57f80d88d2657b3af861511befcfa6d0e8ce2fb6023238bae5a48ac0e27306', 'Umrah &amp; Visit Forum · Medina'],
+      ['1348870870-24cf56575750d5f98d09d92d1d717b945f083564c295196d133af5a6c620a290', 'Ngm El Arab'],
+      ['2232339076-a8212d07624eb2df6b453a7af7bedc562f8e29edc8f83fd7aeb553590cbf14d3', 'ICON MEP · Marina'],
+      ['1836505653-5a84ed9fac0aa1a690db8c1997876807264927773255da3ebf4615c17bea582e', 'Heaven Dental Clinic'],
+      ['1675922983-079b88a4bb796d9b51392ae285d79f31f0168bc89b3bf9c3d328706533652a3e', 'Medical Convoy · Al-Arish'],
+      ['2222700370-a964fb0e3404acc156f99f5e4ef3f4be8cc9ee12b1ec3cdca1fca266d85509fb', 'Ashtaq'],
+      ['1737297606-027e23edab5979e11ad94b8cf314c05c335912cae78cb4449abf7715cbd477ec', 'Mohamed Ramadan · Aswan']
+    ];
+    box.className = 'm-reel';
+    const lb = innerWidth > innerHeight ? Math.max(0, (innerHeight - innerWidth / 2.39) / 2) : innerHeight * .13;
+    box.style.setProperty('--lb', lb.toFixed(0) + 'px');
+    box.innerHTML = F.map(f => `<img class="ir-f" alt="" decoding="async" src="${V + f[0] + S}">`).join('') +
+      `<div class="ir-lb t"></div><div class="ir-lb b"></div>
+       <div class="ir-hud t"><span class="rec">REC</span><span class="ct">REEL</span></div>
+       <div class="ir-hud b"><span class="tc">00:00:00:00</span><span class="nm"></span></div><div class="flash"></div>`;
+    skip();
+    const imgs = [...box.querySelectorAll('.ir-f')], tc = box.querySelector('.tc'), nm = box.querySelector('.nm'), ct = box.querySelector('.ct'), fl = box.querySelector('.flash');
+    const t0 = performance.now(); let raf = 0;
+    const tcLoop = () => { const fr = Math.floor((performance.now() - t0) / 40); tc.textContent = `00:00:${String(Math.floor(fr / 25)).padStart(2, '0')}:${String(fr % 25).padStart(2, '0')}`; if (!ended) raf = requestAnimationFrame(tcLoop); };
+    tcLoop();
+    const ready = () => imgs.filter(i => i.complete && i.naturalWidth);
+    const go = () => {
+      if (ready().length < 3) { cancelAnimationFrame(raf); box.innerHTML = ''; return iris(); }   // slow network: fall back to the iris
+      const DUR = [190, 170, 160, 150, 150, 160, 180, 260]; let i = 0, n = 0, prev = null;
+      const total = imgs.length;
+      const show = () => {
+        if (ended) return;
+        while (i < total && !(imgs[i].complete && imgs[i].naturalWidth)) i++;   // a frame that hasn't arrived is simply dropped
+        if (i >= total) {   // last frame done: a soft white frame, then the bars open on the hero
+          fl.animate([{ opacity: .5 }, { opacity: 0 }], { duration: 140, easing: 'ease-out' });
+          box.classList.add('done'); reveal();
+          later(60, () => box.classList.add('open'));
+          later(900, () => { cancelAnimationFrame(raf); end(); });
+          return;
+        }
+        if (prev) prev.classList.remove('on');
+        const im = imgs[i]; im.classList.add('on'); prev = im; n++;
+        nm.innerHTML = F[i][1]; ct.textContent = `SHOT ${String(n).padStart(2, '0')}`;
+        later(DUR[Math.min(n - 1, DUR.length - 1)], show); i++;
+      };
+      show();
+    };
+    const wait = () => { if (ended) return; const k = ready().length; if (k === imgs.length || (k >= 5 && performance.now() - t0 > 500) || performance.now() - t0 > 1100) go(); else setTimeout(wait, 50); };
+    later(120, wait);
+  }
+
+  ({ logo, iris, slate, reel })[mode]();
 })();
 </script>
 <script>(function(){if(!('IntersectionObserver' in window))return;var mq=matchMedia('(max-width:760px)'),st={};['cut','brief'].forEach(function(id){var c=document.getElementById(id);if(!c)return;new IntersectionObserver(function(e){st[id]=e[0].isIntersecting;document.documentElement.classList.toggle('wa-off',mq.matches&&(st.cut||st.brief));},{threshold:id==='cut'?.35:.1}).observe(c);});})();</script>
