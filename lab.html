@@ -2895,7 +2895,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
 <script>
 (function(){
   /* Site intro. INTRO_MODE picks it: 'logo' (ATY flies into the nav), 'iris', 'slate' or 'reel'. ?intro=<mode> previews one. */
-  const INTRO_MODE = 'logo';
+  const INTRO_MODE = 'llight';   // chosen: the gold line traces the ATY mark, then it flies into the nav
   const H = document.documentElement; if (!H.classList.contains('intro-on')) return;
   const box = document.getElementById('intro'); if (!box) return;
   const qMode = (location.search.match(/[?&]intro=(\w+)/) || [])[1];
