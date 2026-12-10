@@ -720,6 +720,15 @@
   #intro .lg-af::after{ clip-path:polygon(100% 0,70% 0,70% 2px,calc(100% - 2px) 2px,calc(100% - 2px) 30%,100% 30%, 100% 70%,calc(100% - 2px) 70%,calc(100% - 2px) calc(100% - 2px),70% calc(100% - 2px),70% 100%,100% 100%); }
   #intro .lg-af.ok::before, #intro .lg-af.ok::after{ border-color:var(--accent); }
   #intro .lg-blk{ position:fixed; inset:0; background:#000; opacity:0; }
+  /* fullname: the full name is set centre-screen like an opening credit, then moves into its place in the hero */
+  html.intro-on #intro.m-full{ background:transparent; }
+  #intro .fn-bg{ position:absolute; inset:0; background:var(--bg); }
+  #intro .fn-bg::after{ content:''; position:absolute; inset:0; background:radial-gradient(55% 45% at 50% 50%, rgba(196,168,118,.12), transparent 70%); }
+  #intro .fn-name{ position:fixed; margin:0; transform-origin:0 0; will-change:transform; pointer-events:none; }
+  #intro .fn-name .w{ display:inline-block; overflow:hidden; vertical-align:top; padding:0 .02em .08em; margin:0 -.02em -.08em; }
+  #intro .fn-name .w > i{ display:inline-block; font-style:inherit; transform:translateY(105%); }
+  #intro .fn-lab{ position:fixed; font:500 11px/1 'Space Grotesk',sans-serif; letter-spacing:.42em; color:var(--accent); text-transform:uppercase; opacity:0; white-space:nowrap; }
+  #intro .fn-line{ position:fixed; height:1px; background:var(--accent); transform:scaleX(0); transform-origin:0 50%; box-shadow:0 0 12px rgba(196,168,118,.7); }
   /* preview switcher (only with ?intro=) */
   .intro-pick{ position:fixed; left:50%; top:max(70px, env(safe-area-inset-top)); transform:translateX(-50%); z-index:10001; display:flex; gap:4px; padding:5px; border-radius:30px; max-width:94vw; overflow-x:auto; scrollbar-width:none;
     background:rgba(16,16,15,.9); border:1px solid rgba(196,168,118,.4); font:500 13px/1 system-ui,sans-serif; direction:rtl; }
@@ -2890,7 +2899,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
   const H = document.documentElement; if (!H.classList.contains('intro-on')) return;
   const box = document.getElementById('intro'); if (!box) return;
   const qMode = (location.search.match(/[?&]intro=(\w+)/) || [])[1];
-  const MODES = ['logo', 'iris', 'slate', 'reel', 'name', 'play', 'monitor', 'lcut', 'lcam', 'llight'];
+  const MODES = ['logo', 'iris', 'slate', 'reel', 'name', 'play', 'monitor', 'lcut', 'lcam', 'llight', 'fullname'];
   let mode = MODES.includes(qMode) ? qMode : INTRO_MODE;
   let ended = false;
   const end = () => { if (ended) return; ended = true; H.classList.remove('intro-on', 'intro-hold'); try { sessionStorage.setItem('atyIntro', '1'); } catch (e) {} box.style.pointerEvents = 'none'; setTimeout(() => box.remove(), 60); };
@@ -2901,9 +2910,9 @@ window.addEventListener('DOMContentLoaded', ()=>{
   box.addEventListener('click', e => { if (box.dataset.gate || e.target.closest('.pl-btn')) return; end(); });
 
   if (qMode) {   // preview switcher, only when ?intro= is in the address
-    const lab = { name:'الاسم', play:'Play', monitor:'المونيتور', iris:'العدسة', slate:'الكلاكيت', reel:'الريل', lcut:'لوجه · مونتاج', lcam:'لوجه · كاميرا', llight:'لوجه · ضوء', logo:'القديمة' };
+    const lab = { fullname:'الاسم كامل', name:'الاسم', play:'Play', monitor:'المونيتور', iris:'العدسة', slate:'الكلاكيت', reel:'الريل', lcut:'لوجه · مونتاج', lcam:'لوجه · كاميرا', llight:'لوجه · ضوء', logo:'القديمة' };
     const nav = document.createElement('nav'); nav.className = 'intro-pick';
-    nav.innerHTML = ['name','play','monitor','iris','slate','reel','lcut','lcam','llight','logo'].map(k => `<a href="?intro=${k}"${k === mode ? ' class="on"' : ''}>${lab[k]}</a>`).join('');
+    nav.innerHTML = ['fullname','name','play','monitor','iris','slate','reel','lcut','lcam','llight','logo'].map(k => `<a href="?intro=${k}"${k === mode ? ' class="on"' : ''}>${lab[k]}</a>`).join('');
     document.body.appendChild(nav);
   }
 
@@ -3268,7 +3277,58 @@ window.addEventListener('DOMContentLoaded', ()=>{
   }
   const lcut = () => logoBuild('lcut'), lcam = () => logoBuild('lcam'), llight = () => logoBuild('llight');
 
-  ({ logo, iris, slate, reel, name, play, monitor, lcut, lcam, llight })[mode]();
+  /* ---------- fullname: AHMED TAREK YOUSSEF set like an opening credit, then it moves into its own place in the hero ---------- */
+  function fullname(){
+    const h1 = document.querySelector('#hero .hero-name');
+    if (!h1) return iris();
+    box.className = 'm-full'; box.innerHTML = '<div class="fn-bg"></div>'; skip();
+    const bg = box.querySelector('.fn-bg');
+    // where the title will sit once the hero has revealed (no reveal offset)
+    h1.style.setProperty('transform', 'none', 'important');
+    const R = h1.getBoundingClientRect(), cs = getComputedStyle(h1);
+    h1.style.removeProperty('transform'); h1.style.visibility = 'hidden';
+    // a copy of the title, word by word, in exactly the hero's type
+    const nm = h1.cloneNode(true); nm.className = 'hero-name fn-name'; nm.removeAttribute('id'); nm.style.visibility = 'visible';
+    ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight', 'textTransform', 'color', 'textAlign', 'wordSpacing', 'fontVariationSettings'].forEach(k => nm.style[k] = cs[k]);
+    nm.style.left = R.left + 'px'; nm.style.top = R.top + 'px'; nm.style.width = Math.ceil(R.width + 2) + 'px';
+    const walk = el => [...el.childNodes].forEach(n => {
+      if (n.nodeType === 3) { const parts = n.textContent.split(/(\s+)/); const f = document.createDocumentFragment();
+        parts.forEach(t => { if (!t) return; if (/^\s+$/.test(t)) f.appendChild(document.createTextNode(t)); else { const w = document.createElement('span'); w.className = 'w'; w.innerHTML = '<i></i>'; w.firstChild.textContent = t; f.appendChild(w); } });
+        n.replaceWith(f); }
+      else if (n.nodeType === 1) walk(n);
+    });
+    walk(nm); box.appendChild(nm);
+    // centred and larger to start with
+    const k = Math.max(1, Math.min(innerWidth * .9 / R.width, innerHeight * .5 / R.height, 2.2));
+    const cx = (innerWidth - R.width * k) / 2, cy = (innerHeight - R.height * k) / 2;
+    const START = `translate(${(cx - R.left).toFixed(1)}px,${(cy - R.top).toFixed(1)}px) scale(${k.toFixed(4)})`;
+    nm.style.transform = START;
+    const lab = document.createElement('div'); lab.className = 'fn-lab'; lab.textContent = 'A film by'; box.appendChild(lab);
+    lab.style.left = '0'; lab.style.right = '0'; lab.style.textAlign = 'center'; lab.style.top = Math.max(16, cy - 34) + 'px';
+    const line = document.createElement('div'); line.className = 'fn-line'; box.appendChild(line);
+    line.style.left = (cx).toFixed(1) + 'px'; line.style.width = (R.width * k).toFixed(1) + 'px'; line.style.top = (cy + R.height * k + 18).toFixed(1) + 'px';
+    const A = (el, kf, o) => el.animate(kf, Object.assign({ fill: 'both' }, o));
+    A(lab, [{ opacity: 0, letterSpacing: '.7em' }, { opacity: 1, letterSpacing: '.42em' }], { duration: 900, delay: 100, easing: 'cubic-bezier(.16,1,.3,1)' });
+    [...nm.querySelectorAll('.w > i')].forEach((w, i) => A(w, [{ transform: 'translateY(105%)' }, { transform: 'translateY(0)' }], { duration: 900, delay: 260 + i * 170, easing: 'cubic-bezier(.16,1,.3,1)' }));
+    A(line, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 1000, delay: 700, easing: 'cubic-bezier(.65,0,.35,1)' });
+    const FLY = 2000, DUR = 1100;
+    later(FLY, () => {
+      A(lab, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+      A(line, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+      A(bg, [{ opacity: 1 }, { opacity: 0 }], { duration: 900, delay: 150, easing: 'cubic-bezier(.16,.8,.24,1)' });
+      A(nm, [{ transform: START }, { transform: 'translate(0px,0px) scale(1)' }], { duration: DUR, easing: 'cubic-bezier(.76,0,.24,1)' });
+      later(160, reveal);
+      later(DUR + 10, () => {   // land: hand over to the real title, no jump
+        h1.style.transition = 'none'; h1.style.opacity = '1'; h1.style.transform = 'none'; h1.style.visibility = '';
+        end();
+        requestAnimationFrame(() => requestAnimationFrame(() => { h1.style.transition = ''; h1.style.opacity = ''; h1.style.transform = ''; }));
+      });
+    });
+    box.addEventListener('click', () => { h1.style.visibility = ''; }, { once: true });
+    setTimeout(() => { h1.style.visibility = ''; }, 7100);
+  }
+
+  ({ logo, iris, slate, reel, name, play, monitor, lcut, lcam, llight, fullname })[mode]();
 })();
 </script>
 <script>(function(){if(!('IntersectionObserver' in window))return;var mq=matchMedia('(max-width:760px)'),st={};['cut','brief'].forEach(function(id){var c=document.getElementById(id);if(!c)return;new IntersectionObserver(function(e){st[id]=e[0].isIntersecting;document.documentElement.classList.toggle('wa-off',mq.matches&&(st.cut||st.brief));},{threshold:id==='cut'?.35:.1}).observe(c);});})();</script>
