@@ -3023,7 +3023,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
   function name(){
     box.className = 'm-name';
     box.innerHTML = '<canvas class="iris-cv"></canvas><div class="nm-sub">SHOWREEL · 2015 — 2026</div>';
-    const v = clip('media-intro.mp4', 'iv'); box.insertBefore(v, box.firstChild); skip();
+    const v = clip('media-intro-b.mp4', 'iv'); box.insertBefore(v, box.firstChild); skip();
     const cv = box.querySelector('canvas'), c = cv.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
     const w = innerWidth, h = innerHeight; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     const lines = w > 700 ? ['AHMED TAREK'] : ['AHMED', 'TAREK'];
@@ -3031,7 +3031,6 @@ window.addEventListener('DOMContentLoaded', ()=>{
     Promise.all([whenPlayable(v, 1500), fontOK]).then(([ok]) => {
       if (ended) return;
       if (!ok) { box.innerHTML = ''; return iris(); }
-      try { v.currentTime = 2.93; } catch (e) {}   // start on the bright shots (doves, sky, sunset)
       v.play().catch(() => {});
       const F100 = '600 100px "Space Grotesk"';
       let fontReady = !document.fonts || document.fonts.check(F100);
@@ -3116,7 +3115,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
   /* ---------- monitor: the reel plays in a program monitor, then the camera pushes into the screen ---------- */
   function monitor(){
     box.className = 'm-mon';
-    const segs = [.38, .75, .9, .7, .8, .7, .9, .8], sum = segs.reduce((a, b) => a + b, 0);
+    const segs = [.7, .8, .7, .9, .8, .38, .75, .9], sum = segs.reduce((a, b) => a + b, 0);   // the clip's shots, in order
     box.innerHTML = `<div class="mn"><div class="mn-bar"><span>Program: Showreel_2026</span><span class="tc">00:00:00:00</span></div>
       <div class="mn-scr"></div><div class="mn-ctl"><span>&#9656; Playing</span><span>Fit · Full</span></div>
       <div class="mn-tl">${segs.map(d => `<i style="flex:${d}"></i>`).join('')}<b></b></div></div>`;
@@ -3124,7 +3123,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
     const w = innerWidth, h = innerHeight, mw = w > 700 ? Math.min(w * .6, 860) : w * .88;
     box.style.setProperty('--mw', mw.toFixed(0) + 'px');
     const mn = box.querySelector('.mn'), scr = box.querySelector('.mn-scr'), tc = box.querySelector('.tc'), ph = box.querySelector('.mn-tl b');
-    const v = clip('media-intro.mp4', ''); scr.appendChild(v);
+    const v = clip('media-intro-b.mp4', ''); scr.appendChild(v);
     whenPlayable(v, 1500).then(ok => {
       if (ended) return;
       if (!ok) { box.innerHTML = ''; return iris(); }
