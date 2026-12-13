@@ -3381,7 +3381,10 @@ window.addEventListener('DOMContentLoaded', ()=>{
       '2222707164-a4ed647834fdd741baa1a0c3ff1b62a18dfc04e82403f0876461767d9f834b5e','2222707419-ab83434797d204e668bf35b0b855ec9d808481a51a068abf11fb08870847d806',
       '2222704123-79a3a092ac21a54f655ca6a05b4a4e569a4edfdcd5907aaf029770f267bdfd7c','2222698269-38d812a62d58766582988c7011802a2bfebfe5c57fac68a88a97a02004096bb1',
       '2050946197-bee1b40d6a76c0d237b6160470ab8613f52adee2441fb671d09b4d23ee599471'].map(h => V + h + SZ);
-    const HERO = (document.querySelector('.hero-bg-parallax img') || {}).src || 'media-hero.png';
+    const heroImg = () => document.querySelector('.hero-bg-parallax img');
+    const HERO = (heroImg() || {}).src || 'media-hero.png';
+    // the hero's own crop (it differs per screen: phones keep the filmmaker, not the centre of the frame)
+    const HERO_POS = heroImg() ? getComputedStyle(heroImg()).objectPosition : (getComputedStyle(document.getElementById('hero') || document.documentElement).getPropertyValue('--hero-pos').trim() || '50% 42%');
     const NS = 'http://www.w3.org/2000/svg', w = innerWidth, h = innerHeight, phone = w < 700;
     const A = (el, kf, o) => el.animate(kf, Object.assign({ fill: 'both' }, o));
     const EASE = 'cubic-bezier(.65,0,.35,1)', OUT = 'cubic-bezier(.16,1,.3,1)';
@@ -3420,7 +3423,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
         const el = document.createElement('div'); el.className = 'wl-t'; el.style.width = tw + 'px'; el.style.height = th + 'px';
         const im = document.createElement('img'); im.alt = ''; im.decoding = 'async';
         im.onload = () => { im.classList.add('ld'); loaded++; }; im.src = isHero ? HERO : T[(k++ * 7 + (r + 9) * 3) % T.length];
-        if (isHero) { im.style.objectPosition = getComputedStyle(document.documentElement).getPropertyValue('--hero-pos') || '50% 42%'; heroTile = el; }
+        if (isHero) { im.style.objectPosition = HERO_POS; heroTile = el; }
         el.appendChild(im); row.appendChild(el);
         const pos = `translate(${-tw / 2}px,${(y - th / 2).toFixed(1)}px) rotateY(${a}deg)`;
         el.style.transform = `${pos} translateZ(${-R}px)`;
@@ -3446,8 +3449,10 @@ window.addEventListener('DOMContentLoaded', ()=>{
     // 3 · fly into the hero frame: it grows from its place on the wall to the whole screen while the wall falls away
     const zoomLater = () => later(1550, () => {
       const r = heroTile.getBoundingClientRect();
-      const ex = .06, FW = w * (1 + 2 * ex), FH = h * (1 + 2 * ex), FL = -w * ex, FT = -h * ex;
-      const z = document.createElement('div'); z.className = 'wl-zoom'; z.innerHTML = `<img alt="" src="${HERO}">`;
+      // land exactly where the hero picture sits (its parallax margin and slow drift included), with the same crop
+      const hm = heroImg(), q = hm && hm.getBoundingClientRect(), ex = .06;
+      const FW = q && q.width ? q.width : w * (1 + 2 * ex), FH = q && q.height ? q.height : h * (1 + 2 * ex), FL = q && q.width ? q.left : -w * ex, FT = q && q.height ? q.top : -h * ex;
+      const z = document.createElement('div'); z.className = 'wl-zoom'; z.innerHTML = `<img alt="" src="${HERO}" style="object-position:${hm ? getComputedStyle(hm).objectPosition : HERO_POS}">`;
       z.style.cssText = `left:${FL}px;top:${FT}px;width:${FW}px;height:${FH}px;transform-origin:50% 50%`;
       box.appendChild(z); heroTile.style.visibility = 'hidden';
       const sc = Math.max(r.width / FW, r.height / FH);
