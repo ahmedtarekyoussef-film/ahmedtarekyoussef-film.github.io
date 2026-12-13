@@ -735,10 +735,13 @@
   #intro .wl-cyl{ position:absolute; left:50%; top:50%; width:0; height:0; transform-style:preserve-3d; }
   #intro .wl-t{ position:absolute; left:0; top:0; overflow:hidden; border-radius:3px; background:#151412; backface-visibility:hidden; -webkit-backface-visibility:hidden; opacity:0;
     box-shadow:0 0 0 1px rgba(243,241,234,.06), 0 18px 40px rgba(0,0,0,.45); }
-  #intro .wl-t img{ width:100%; height:100%; object-fit:cover; display:block; }
+  #intro .wl-row{ position:absolute; left:0; top:0; transform-style:preserve-3d; }
+  #intro .wl-veil{ position:absolute; inset:0; background:#0A0A09; opacity:.55; pointer-events:none; }
+  #intro .wl-t img{ width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .45s ease; }
+  #intro .wl-t img.ld{ opacity:1; }
   #intro .wl-logo{ position:fixed; z-index:3; pointer-events:none; }
   #intro .wl-logo svg{ display:block; width:100%; height:100%; overflow:visible; }
-  #intro .wl-zoom{ position:fixed; z-index:4; overflow:hidden; border-radius:3px; }
+  #intro .wl-zoom{ position:fixed; z-index:4; overflow:hidden; will-change:transform, clip-path; }
   #intro .wl-zoom img{ width:100%; height:100%; object-fit:cover; object-position:var(--hero-pos, 50% 42%); display:block; }
   /* preview switcher (only with ?intro=) */
   .intro-pick{ position:fixed; left:50%; top:max(70px, env(safe-area-inset-top)); transform:translateX(-50%); z-index:10001; display:flex; gap:4px; padding:5px; border-radius:30px; max-width:94vw; overflow-x:auto; scrollbar-width:none;
@@ -946,6 +949,21 @@
   .about-tools{}
   .tools-label{font-size:.72rem; letter-spacing:.12em; color:var(--fg-faint); margin-bottom:1.2rem;}
   .tools-list{display:flex; flex-wrap:wrap; gap:.6em .7em;}
+  /* tools: real marks, one colour, gold on hover */
+  .tools-grp + .tools-grp{ margin-top:1.5rem; }
+  .tools-sub{ display:block; font-family:'Space Grotesk',sans-serif; font-size:.64rem; letter-spacing:.18em; color:var(--fg-faint); text-transform:uppercase; margin-bottom:.75rem; }
+  .tools-grid{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(138px, 1fr)); gap:.55rem; }
+  .tool{ display:flex; align-items:center; gap:.75rem; padding:.72rem .9rem; border:1px solid var(--line); border-radius:3px; color:var(--fg-dim); font-size:.8rem; letter-spacing:.01em; white-space:nowrap;
+    transition:border-color .35s, color .35s, background-color .35s, transform .45s var(--ease); }
+  .tool .ti{ width:22px; height:22px; flex:none; fill:var(--fg); transition:fill .35s, background-color .35s, transform .45s var(--ease); }
+  .tool .ti-img{ display:block; background-color:var(--fg); -webkit-mask:var(--ic) center / contain no-repeat; mask:var(--ic) center / contain no-repeat; }
+  .tool:hover{ border-color:rgba(196,168,118,.55); color:var(--fg); background-color:rgba(196,168,118,.05); transform:translateY(-2px); }
+  .tool:hover .ti{ fill:var(--accent); transform:scale(1.08); } .tool:hover .ti-img{ background-color:var(--accent); }
+  .about-tools .tool{ opacity:0; transform:translateY(10px); }
+  .about-tools.in .tool{ opacity:1; transform:none; animation:toolIn .7s var(--ease) backwards; animation-delay:calc(.25s + var(--i) * 55ms); }
+  .about-tools.in .tool:hover{ transform:translateY(-2px); }
+  @keyframes toolIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce){ .about-tools .tool{ opacity:1; transform:none; animation:none !important; } }
   .tool-chip{font-size:.78rem; color:var(--fg-dim); border:1px solid var(--line); padding:.5em 1em; letter-spacing:.02em;}
 
   /* ---------- Contact ---------- */
@@ -1422,18 +1440,25 @@
       </figure>
       <div class="about-tools reveal">
         <div class="tools-label">TOOLS</div>
-        <div class="tools-list">
-          <span class="tool-chip">Premiere Pro</span>
-          <span class="tool-chip">After Effects</span>
-          <span class="tool-chip">DaVinci Resolve</span>
-          <span class="tool-chip">Blender</span>
-          <span class="tool-chip">Photoshop</span>
-          <span class="tool-chip">Lightroom</span>
-          <span class="tool-chip">Kling</span>
-          <span class="tool-chip">Veo</span>
-          <span class="tool-chip">Seedance</span>
-          <span class="tool-chip">Higgsfield</span>
-          <span class="tool-chip">Magnific</span>
+        <div class="tools-grp">
+          <span class="tools-sub">Edit · Post · 3D</span>
+          <ul class="tools-grid">
+            <li class="tool" style="--i:0"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.15 8.42a2.93 2.93 0 00-1.18-.2 13.9 13.9 0 00-1.09.02v3.36l.39.02h.53c.39 0 .78-.06 1.15-.18.32-.09.6-.28.82-.53.21-.25.31-.59.31-1.03a1.45 1.45 0 00-.93-1.46zM19.75.3H4.25A4.25 4.25 0 000 4.55v14.9c0 2.35 1.9 4.25 4.25 4.25h15.5c2.35 0 4.25-1.9 4.25-4.25V4.55C24 2.2 22.1.3 19.75.3zm-7.09 11.65c-.4.56-.96.98-1.61 1.22-.68.25-1.43.34-2.25.34l-.5-.01-.43-.01v3.21a.12.12 0 01-.11.14H5.82c-.08 0-.12-.04-.12-.13V6.42c0-.07.03-.11.1-.11l.56-.01.76-.02.87-.02.91-.01c.82 0 1.5.1 2.06.31.5.17.96.45 1.34.82.32.32.57.71.73 1.14.15.42.23.85.23 1.3 0 .86-.2 1.57-.6 2.13zm6.82-3.15v1.95c0 .08-.05.11-.16.11a4.35 4.35 0 00-1.92.37c-.19.09-.37.21-.51.37v5.1c0 .1-.04.14-.13.14h-1.97a.14.14 0 01-.16-.12v-5.58l-.01-.75-.02-.78c0-.23-.02-.45-.04-.68a.1.1 0 01.07-.11h1.78c.1 0 .18.07.2.16a3.03 3.03 0 01.13.92c.3-.35.67-.64 1.08-.86a3.1 3.1 0 011.52-.39c.07-.01.13.04.14.11v.04z"/></svg><span>Premiere Pro</span></li>
+            <li class="tool" style="--i:1"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.54 10.73c-.1-.31-.19-.61-.29-.92s-.19-.6-.27-.89c-.08-.28-.15-.54-.22-.78h-.02c-.09.43-.2.86-.34 1.29-.15.48-.3.98-.46 1.48-.13.51-.29.98-.44 1.4h2.54c-.06-.21-.14-.46-.23-.72-.09-.27-.18-.56-.27-.86zm8.58-.29c-.55-.03-1.07.26-1.33.76-.12.23-.19.47-.22.72h2.109c.26 0 .45 0 .57-.01.08-.01.16-.03.23-.08v-.1c0-.13-.021-.25-.061-.37-.178-.56-.708-.94-1.298-.92zM19.75.3H4.25C1.9.3 0 2.2 0 4.55v14.9c0 2.35 1.9 4.25 4.25 4.25h15.5c2.35 0 4.25-1.9 4.25-4.25V4.55C24 2.2 22.1.3 19.75.3zm-7.04 16.511h-2.09c-.07.01-.14-.041-.16-.11l-.82-2.4H5.92l-.76 2.36c-.02.09-.1.15-.19.14H3.09c-.11 0-.14-.06-.11-.18L6.2 7.39c.03-.1.06-.19.1-.31.04-.21.06-.43.06-.65-.01-.05.03-.1.08-.11h2.59c.07 0 .12.03.13.08l3.65 10.25c.03.11.001.161-.1.161zm7.851-3.991c-.021.189-.031.33-.041.42-.01.07-.069.13-.14.13-.06 0-.17.01-.33.021-.159.02-.35.029-.579.029-.23 0-.471-.04-.73-.04h-3.17c.039.31.14.62.31.89.181.271.431.48.729.601.4.17.841.26 1.281.25.35-.011.699-.04 1.039-.11.311-.039.61-.119.891-.23.05-.039.08-.02.08.08v1.531c0 .039-.01.08-.021.119-.021.03-.04.051-.069.07-.32.14-.65.24-1 .3-.471.09-.94.13-1.42.12-.761 0-1.4-.12-1.92-.35-.49-.211-.921-.541-1.261-.95-.319-.39-.55-.83-.69-1.31-.14-.471-.209-.961-.209-1.461 0-.539.08-1.07.25-1.59.16-.5.41-.96.75-1.37.33-.4.739-.72 1.209-.95.471-.23 1.03-.31 1.67-.31.531-.01 1.06.09 1.55.31.41.18.77.45 1.05.8.26.34.47.72.601 1.14.129.4.189.81.189 1.22 0 .24-.01.45-.019.64z"/></svg><span>After Effects</span></li>
+            <li class="tool" style="--i:2"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.85 8.42c-.37-.15-.77-.21-1.18-.2-.26 0-.49 0-.68.01-.2-.01-.34 0-.41.01v3.36c.14.01.27.02.39.02h.53c.39 0 .78-.06 1.15-.18.32-.09.6-.28.82-.53.21-.25.31-.59.31-1.03.01-.31-.07-.62-.23-.89-.17-.26-.41-.46-.7-.57zM19.75.3H4.25C1.9.3 0 2.2 0 4.55v14.899c0 2.35 1.9 4.25 4.25 4.25h15.5c2.35 0 4.25-1.9 4.25-4.25V4.55C24 2.2 22.1.3 19.75.3zm-7.391 11.65c-.399.56-.959.98-1.609 1.22-.68.25-1.43.34-2.25.34-.24 0-.4 0-.5-.01s-.24-.01-.43-.01v3.209c.01.07-.04.131-.11.141H5.52c-.08 0-.12-.041-.12-.131V6.42c0-.07.03-.11.1-.11.17 0 .33 0 .56-.01.24-.01.49-.01.76-.02s.56-.01.87-.02c.31-.01.61-.01.91-.01.82 0 1.5.1 2.06.31.5.17.96.45 1.34.82.32.32.57.71.73 1.14.149.42.229.85.229 1.3.001.86-.199 1.57-.6 2.13zm7.091 3.89c-.28.4-.671.709-1.12.891-.49.209-1.09.318-1.811.318-.459 0-.91-.039-1.359-.129-.35-.061-.7-.17-1.02-.32-.07-.039-.121-.109-.111-.189v-1.74c0-.029.011-.07.041-.09.029-.02.06-.01.09.01.39.23.8.391 1.24.49.379.1.779.15 1.18.15.38 0 .65-.051.83-.141.16-.07.27-.24.27-.42 0-.141-.08-.27-.24-.4-.16-.129-.489-.279-.979-.471-.51-.18-.979-.42-1.42-.719-.31-.221-.569-.51-.761-.85-.159-.32-.239-.67-.229-1.021 0-.43.12-.84.341-1.21.25-.4.619-.72 1.049-.92.469-.239 1.059-.349 1.769-.349.41 0 .83.03 1.24.09.3.04.59.12.86.23.039.01.08.05.1.09.01.04.02.08.02.12v1.63c0 .04-.02.08-.05.1-.09.02-.14.02-.18 0-.3-.16-.62-.27-.96-.34-.37-.08-.74-.13-1.12-.13-.2-.01-.41.02-.601.07-.129.03-.24.1-.31.2-.05.08-.08.18-.08.27s.04.18.101.26c.09.11.209.2.34.27.229.12.47.23.709.33.541.18 1.061.43 1.541.73.33.209.6.49.789.83.16.318.24.67.23 1.029.011.471-.129.94-.389 1.331z"/></svg><span>Photoshop</span></li>
+            <li class="tool" style="--i:3"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.75.3H4.25C1.9.3 0 2.2 0 4.55v14.9c0 2.35 1.9 4.25 4.25 4.25h15.5c2.35 0 4.25-1.9 4.25-4.25V4.55C24 2.2 22.1.3 19.75.3zm-6.99 16.389c0 .051-.029.09-.06.121-.03.02-.06.029-.101.029H6.26c-.11 0-.16-.061-.16-.18V6.44c-.01-.07.04-.13.11-.14h2c.05-.01.11.03.11.08v8.43h4.62c.101 0 .131.049.11.14l-.29 1.739zm6.25-7.859v1.95c0 .08-.05.11-.16.11-.649-.04-1.3.08-1.89.34-.2.09-.39.21-.54.37v5.1c0 .1-.04.14-.13.14h-1.95c-.08.01-.15-.04-.16-.119V11.14c0-.24 0-.49-.01-.75s-.01-.52-.02-.78c-.01-.22-.03-.44-.061-.66-.01-.05.02-.1.07-.11.01-.01.02-.01.04 0h1.75c.1 0 .18.07.21.16.04.07.07.15.08.23.02.1.039.21.05.31.01.11.021.23.021.36.299-.35.66-.64 1.069-.86.46-.25.97-.37 1.49-.36.069-.01.13.04.14.11.001.01.001.02.001.04z"/></svg><span>Lightroom</span></li>
+            <li class="tool" style="--i:4"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.51 13.214c.046-.8.438-1.506 1.03-2.006a3.424 3.424 0 0 1 2.212-.79c.85 0 1.631.3 2.211.79.592.5.983 1.206 1.028 2.005.045.823-.285 1.586-.865 2.153a3.389 3.389 0 0 1-2.374.938 3.393 3.393 0 0 1-2.376-.938c-.58-.567-.91-1.33-.865-2.152M7.35 14.831c.006.314.106.922.256 1.398a7.372 7.372 0 0 0 1.593 2.757 8.227 8.227 0 0 0 2.787 2.001 8.947 8.947 0 0 0 3.66.76 8.964 8.964 0 0 0 3.657-.772 8.285 8.285 0 0 0 2.785-2.01 7.428 7.428 0 0 0 1.592-2.762 6.964 6.964 0 0 0 .25-3.074 7.123 7.123 0 0 0-1.016-2.779 7.764 7.764 0 0 0-1.852-2.043h.002L13.566 2.55l-.02-.015c-.492-.378-1.319-.376-1.86.002-.547.382-.609 1.015-.123 1.415l-.001.001 3.126 2.543-9.53.01h-.013c-.788.001-1.545.518-1.695 1.172-.154.665.38 1.217 1.2 1.22V8.9l4.83-.01-8.62 6.617-.034.025c-.813.622-1.075 1.658-.563 2.313.52.667 1.625.668 2.447.004L7.414 14s-.069.52-.063.831zm12.09 1.741c-.97.988-2.326 1.548-3.795 1.55-1.47.004-2.827-.552-3.797-1.538a4.51 4.51 0 0 1-1.036-1.622 4.282 4.282 0 0 1 .282-3.519 4.702 4.702 0 0 1 1.153-1.371c.942-.768 2.141-1.183 3.396-1.185 1.256-.002 2.455.41 3.398 1.175.48.391.87.854 1.152 1.367a4.28 4.28 0 0 1 .522 1.706 4.236 4.236 0 0 1-.239 1.811 4.54 4.54 0 0 1-1.035 1.626"/></svg><span>Blender</span></li>
+          </ul>
+        </div>
+        <div class="tools-grp">
+          <span class="tools-sub">AI</span>
+          <ul class="tools-grid">
+            <li class="tool" style="--i:5"><i class="ti ti-img" style="--ic:url(tool-kling.png)" aria-hidden="true"></i><span>Kling</span></li>
+            <li class="tool" style="--i:6"><i class="ti ti-img" style="--ic:url(tool-veo.png)" aria-hidden="true"></i><span>Veo</span></li>
+            <li class="tool" style="--i:7"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.8772 1.4685L24 2.5326v18.9426l-4.1228 1.0563V1.4685zm-13.3481 9.428l4.115 1.0641v8.9786l-4.115 1.0642v-11.107zM0 2.572l4.115 1.0642v16.7354L0 21.428V2.572zm17.4553 5.6205v11.107l-4.1228-1.0642V9.2568l4.1228-1.0642z"/></svg><span>Seedance</span></li>
+            <li class="tool" style="--i:8"><i class="ti ti-img" style="--ic:url(tool-higgsfield.png)" aria-hidden="true"></i><span>Higgsfield</span></li>
+            <li class="tool" style="--i:9"><i class="ti ti-img" style="--ic:url(tool-magnific.png)" aria-hidden="true"></i><span>Magnific</span></li>
+          </ul>
         </div>
       </div>
       </div>
@@ -3359,74 +3384,83 @@ window.addEventListener('DOMContentLoaded', ()=>{
       '2222704123-79a3a092ac21a54f655ca6a05b4a4e569a4edfdcd5907aaf029770f267bdfd7c','2222698269-38d812a62d58766582988c7011802a2bfebfe5c57fac68a88a97a02004096bb1',
       '2050946197-bee1b40d6a76c0d237b6160470ab8613f52adee2441fb671d09b4d23ee599471'].map(h => V + h + SZ);
     const HERO = (document.querySelector('.hero-bg-parallax img') || {}).src || 'media-hero.png';
-    // load the frames first; a slow network gets the gold-line logo instead
-    const pre = T.map(u => { const i = new Image(); i.decoding = 'async'; i.src = u; return i; }); const hi = new Image(); hi.src = HERO;
-    const ok = () => pre.filter(i => i.complete && i.naturalWidth).length;
-    box.className = 'm-wall'; box.innerHTML = '<div class="wl-stage"><div class="wl-cyl"></div></div>'; skip();
-    const t0 = performance.now();
-    const wait = () => { if (ended) return; const n = ok(); if (n >= T.length - 2 || (n >= 14 && performance.now() - t0 > 700) || performance.now() - t0 > 1300) { if (n < 10) { box.innerHTML = ''; return logoBuild('llight'); } go(); } else setTimeout(wait, 50); };
-    wait();
-    function go(){
-      const NS = 'http://www.w3.org/2000/svg', w = innerWidth, h = innerHeight, phone = w < 700, tall = h > w;
-      const stage = box.querySelector('.wl-stage'), cyl = box.querySelector('.wl-cyl');
-      const P = phone ? 700 : 1100, R = phone ? 520 : 900, tw = phone ? 190 : 260, th = Math.round(tw * 9 / 16), STEP = phone ? 13 : 12, gapY = Math.round(th * .1);
-      const C0 = phone ? -350 : -600, C1 = phone ? 330 : 300, AMAX = phone ? 52 : 72;
-      stage.style.perspective = P + 'px';
-      const s0 = P / (P - (C1 - R)), half = Math.ceil(h / 2 / ((th + gapY) * s0)) + 1;   // enough rows to fill the screen once the wall is close
-      const rows = []; for (let r = -half; r <= half; r++) rows.push(r);
-      const imgs = pre.filter(i => i.complete && i.naturalWidth).map(i => i.src);
-      const tiles = []; let k = 0, heroTile = null;
-      rows.forEach(r => {
-        const nA = Math.floor(AMAX / STEP);
-        for (let ai = -nA; ai <= nA; ai++) { const a = ai * STEP;
-          const isHero = r === 0 && Math.abs(a) < .01;
-          const el = document.createElement('div'); el.className = 'wl-t';
-          el.style.width = tw + 'px'; el.style.height = th + 'px';
-          el.innerHTML = `<img alt="" src="${isHero ? HERO : imgs[(k++ * 7 + (r + 3) * 3) % imgs.length]}">`;
-          if (isHero) { el.firstChild.style.objectPosition = getComputedStyle(document.documentElement).getPropertyValue('--hero-pos') || '50% 42%'; heroTile = el; }
-          const y = r * (th + gapY);
-          el.style.transform = `translate(${-tw / 2}px,${(y - th / 2).toFixed(1)}px) rotateY(${a}deg) translateZ(${-R}px)`;
-          cyl.appendChild(el); tiles.push({ el, a, r, isHero });
-        }
-      });
-      const A = (el, kf, o) => el.animate(kf, Object.assign({ fill: 'both' }, o));
-      // camera: the cylinder starts far back (a ring around the logo), then comes forward until the frames surround the viewer
-      A(cyl, [{ transform: `translateZ(${C0}px) rotateY(-14deg)` }, { transform: `translateZ(${C0}px) rotateY(-4deg)`, offset: .45 }, { transform: `translateZ(${C1}px) rotateY(0deg)` }], { duration: 2300, easing: 'cubic-bezier(.55,0,.25,1)' });
-      // the ring row first (leaving the middle free for the logo), then the other rows
-      tiles.forEach(t => {
-        const ring = t.r === 0 && Math.abs(t.a) >= (phone ? 26 : 30), d = ring ? 250 + (AMAX - Math.abs(t.a)) * 5 : 1100 + Math.abs(t.r) * 90 + Math.abs(t.a) * 3;
-        if (t.isHero) return;
-        A(t.el, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: d, easing: 'ease-out' });
-      });
-      A(heroTile, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 1250 });
-      // the ATY mark, drawn in gold in the middle of the ring
-      const LW = Math.min(w * (phone ? .36 : .2), 300), LH = LW * 544 / 871;
-      const lg = document.createElement('div'); lg.className = 'wl-logo'; lg.style.cssText = `left:${(w - LW) / 2}px;top:${(h - LH) / 2}px;width:${LW}px;height:${LH}px`;
-      const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 871 544'); svg.setAttribute('aria-hidden', 'true'); lg.appendChild(svg); box.appendChild(lg);
-      ['t', 'a', 'bar', 'y'].forEach((key, i) => {
-        const f = document.createElementNS(NS, 'path'); f.setAttribute('d', ATY[key]); f.setAttribute('fill', '#F3F1EA'); f.setAttribute('fill-opacity', '0'); svg.appendChild(f);
-        const p = document.createElementNS(NS, 'path'); p.setAttribute('d', ATY[key]); p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#C4A876'); p.setAttribute('stroke-width', 5); p.setAttribute('stroke-linejoin', 'round');
-        p.style.filter = 'drop-shadow(0 0 5px rgba(196,168,118,.95))'; svg.appendChild(p);
-        const L = p.getTotalLength(); p.style.strokeDasharray = L;
-        const d0 = 80 + [0, 120, 340, 220][i], dur = key === 'bar' ? 360 : 560;
-        A(p, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: dur, delay: d0, easing: 'cubic-bezier(.65,0,.35,1)' });
-        A(f, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: 320, delay: d0 + dur - 60 });
-        A(p, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: d0 + dur + 150 });
-      });
-      A(lg, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.82)' }], { duration: 420, delay: 1150, easing: 'cubic-bezier(.5,0,.75,0)' });
-      // fly into the hero frame: it grows from its place on the wall to the full screen, and the wall falls away
-      later(2350, () => {
-        const r = heroTile.getBoundingClientRect();
-        const z = document.createElement('div'); z.className = 'wl-zoom'; z.innerHTML = `<img alt="" src="${HERO}">`; box.appendChild(z);
-        const from = { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: '3px' };
-        const ex = .06, to = { left: (-w * ex) + 'px', top: (-h * ex) + 'px', width: (w * (1 + 2 * ex)) + 'px', height: (h * (1 + 2 * ex)) + 'px', borderRadius: '0px' };
-        Object.assign(z.style, from); heroTile.style.visibility = 'hidden';
-        A(z, [from, to], { duration: 900, easing: 'cubic-bezier(.7,0,.2,1)' });
-        A(stage, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.25)' }], { duration: 800, easing: 'cubic-bezier(.6,0,.4,1)' });
-        later(420, reveal);
-        later(900, () => { box.style.background = 'transparent'; fadeOut(450); });
-      });
+    const NS = 'http://www.w3.org/2000/svg', w = innerWidth, h = innerHeight, phone = w < 700;
+    const A = (el, kf, o) => el.animate(kf, Object.assign({ fill: 'both' }, o));
+    const EASE = 'cubic-bezier(.65,0,.35,1)', OUT = 'cubic-bezier(.16,1,.3,1)';
+    box.className = 'm-wall'; box.innerHTML = '<div class="wl-stage"><div class="wl-cyl"></div><div class="wl-veil"></div></div>'; skip();
+    const stage = box.querySelector('.wl-stage'), cyl = box.querySelector('.wl-cyl');
+    // the frames start loading at once; each one fades in when it arrives
+    let loaded = 0; const pre = T.map(u => { const i = new Image(); i.onload = () => loaded++; i.src = u; return i; }); new Image().src = HERO;
+
+    // 1 · the ATY mark is drawn in gold straight away, while the frames load
+    const LW = Math.min(w * (phone ? .36 : .2), 300), LH = LW * 544 / 871;
+    const lg = document.createElement('div'); lg.className = 'wl-logo'; lg.style.cssText = `left:${(w - LW) / 2}px;top:${(h - LH) / 2}px;width:${LW}px;height:${LH}px`;
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 871 544'); svg.setAttribute('aria-hidden', 'true'); lg.appendChild(svg); box.appendChild(lg);
+    ['t', 'a', 'bar', 'y'].forEach((key, i) => {
+      const f = document.createElementNS(NS, 'path'); f.setAttribute('d', ATY[key]); f.setAttribute('fill', '#F3F1EA'); f.setAttribute('fill-opacity', '0'); svg.appendChild(f);
+      const p = document.createElementNS(NS, 'path'); p.setAttribute('d', ATY[key]); p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#C4A876'); p.setAttribute('stroke-width', 5); p.setAttribute('stroke-linejoin', 'round');
+      p.style.filter = 'drop-shadow(0 0 5px rgba(196,168,118,.95))'; svg.appendChild(p);
+      const L = p.getTotalLength(); p.style.strokeDasharray = L;
+      const d0 = 60 + [0, 130, 360, 240][i], dur = key === 'bar' ? 420 : 640;
+      A(p, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: dur, delay: d0, easing: EASE });
+      A(f, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: 420, delay: d0 + dur - 80, easing: 'ease-out' });
+      A(p, [{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: d0 + dur + 120 });
+    });
+
+    // 2 · a curved wall: rows of frames on the inside of a cylinder, each row sliding sideways, alternating directions
+    const P = phone ? 700 : 1100, R = phone ? 520 : 900, tw = phone ? 190 : 260, th = Math.round(tw * 9 / 16), STEP = phone ? 13 : 12, gapY = Math.round(th * .1);
+    const C0 = phone ? -350 : -600, C1 = phone ? 330 : 300, AMAX = phone ? 84 : 108, SLIDE = phone ? 16 : 14;
+    stage.style.perspective = P + 'px';
+    const s0 = P / (P - (C1 - R)), half = Math.ceil(h / 2 / ((th + gapY) * s0)) + 1;
+    const nA = Math.floor(AMAX / STEP);
+    let k = 0, heroTile = null; const tiles = [];
+    for (let r = -half; r <= half; r++) {
+      const row = document.createElement('div'); row.className = 'wl-row'; cyl.appendChild(row);
+      const dir = Math.abs(r) % 2 ? -1 : 1, y = r * (th + gapY);
+      for (let ai = -nA; ai <= nA; ai++) {
+        const a = ai * STEP + (Math.abs(r) % 2 ? STEP / 2 : 0), isHero = r === 0 && ai === 0;   // odd rows sit half a frame over, like bricks
+        const el = document.createElement('div'); el.className = 'wl-t'; el.style.width = tw + 'px'; el.style.height = th + 'px';
+        const im = document.createElement('img'); im.alt = ''; im.decoding = 'async';
+        im.onload = () => { im.classList.add('ld'); loaded++; }; im.src = isHero ? HERO : T[(k++ * 7 + (r + 9) * 3) % T.length];
+        if (isHero) { im.style.objectPosition = getComputedStyle(document.documentElement).getPropertyValue('--hero-pos') || '50% 42%'; heroTile = el; }
+        el.appendChild(im); row.appendChild(el);
+        const pos = `translate(${-tw / 2}px,${(y - th / 2).toFixed(1)}px) rotateY(${a}deg)`;
+        el.style.transform = `${pos} translateZ(${-R}px)`;
+        tiles.push({ el, a, r, isHero, pos });
+      }
+      // row 0 glides in and settles with the hero frame dead centre; the others keep drifting
+      if (r === 0) A(row, [{ transform: 'rotateY(-26deg)' }, { transform: 'rotateY(0deg)' }], { duration: 2600, easing: 'cubic-bezier(.3,.1,.2,1)' });
+      else A(row, [{ transform: `rotateY(${-dir * SLIDE}deg)` }, { transform: `rotateY(${dir * SLIDE}deg)` }], { duration: 3600, easing: 'cubic-bezier(.4,.1,.6,.9)' });
     }
+    // camera: far back (a ring round the mark), then forward until the frames surround the viewer
+    A(cyl, [{ transform: `translateZ(${C0}px)` }, { transform: `translateZ(${C0 * .8}px)`, offset: .3 }, { transform: `translateZ(${C1}px)` }], { duration: 2700, easing: EASE });
+    tiles.forEach(t => {
+      const ring = t.r === 0 && Math.abs(t.a) >= (phone ? 26 : 30);
+      const d = t.isHero ? 1250 : ring ? 300 + (AMAX - Math.abs(t.a)) * 4 : 1000 + Math.abs(t.r) * 80 + Math.abs(t.a) * 2.5;
+      A(t.el, [{ opacity: 0, transform: `${t.pos} translateZ(${-R - 320}px)` }, { opacity: 1, transform: `${t.pos} translateZ(${-R}px)` }], { duration: 900, delay: d, easing: OUT });
+    });
+    A(lg, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.9)' }], { duration: 650, delay: 1100, easing: EASE });
+    A(box.querySelector('.wl-veil'), [{ opacity: .55 }, { opacity: 0 }], { duration: 800, delay: 1150, easing: EASE });
+
+    // a slow network: no wall, the drawn mark simply opens onto the site
+    later(1000, () => { if (loaded < 3) { A(stage, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 }); later(500, () => { box.style.background = 'transparent'; fadeOut(500); }); } else zoomLater(); });
+
+    // 3 · fly into the hero frame: it grows from its place on the wall to the whole screen while the wall falls away
+    const zoomLater = () => later(1550, () => {
+      const r = heroTile.getBoundingClientRect();
+      const ex = .06, FW = w * (1 + 2 * ex), FH = h * (1 + 2 * ex), FL = -w * ex, FT = -h * ex;
+      const z = document.createElement('div'); z.className = 'wl-zoom'; z.innerHTML = `<img alt="" src="${HERO}">`;
+      z.style.cssText = `left:${FL}px;top:${FT}px;width:${FW}px;height:${FH}px;transform-origin:50% 50%`;
+      box.appendChild(z); heroTile.style.visibility = 'hidden';
+      const sc = Math.max(r.width / FW, r.height / FH);
+      const tx = r.left + r.width / 2 - (FL + FW / 2), ty = r.top + r.height / 2 - (FT + FH / 2);
+      const cx = Math.max(0, (FW - r.width / sc) / 2), cy = Math.max(0, (FH - r.height / sc) / 2);
+      A(z, [{ transform: `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${sc.toFixed(4)})`, clipPath: `inset(${cy.toFixed(1)}px ${cx.toFixed(1)}px round ${(3 / sc).toFixed(1)}px)` },
+             { transform: 'translate(0px,0px) scale(1)', clipPath: 'inset(0px 0px round 0px)' }], { duration: 1050, easing: 'cubic-bezier(.76,0,.24,1)' });
+      A(stage, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 950, easing: 'cubic-bezier(.6,0,.4,1)' });
+      later(450, reveal);
+      later(1060, () => { box.style.background = 'transparent'; fadeOut(500); });
+    });
   }
 
   ({ logo, iris, slate, reel, name, play, monitor, lcut, lcam, llight, fullname, wall })[mode]();
