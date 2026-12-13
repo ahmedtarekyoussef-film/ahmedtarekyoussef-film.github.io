@@ -729,6 +729,17 @@
   #intro .fn-name .w > i{ display:inline-block; font-style:inherit; transform:translateY(105%); }
   #intro .fn-lab{ position:fixed; font:500 11px/1 'Space Grotesk',sans-serif; letter-spacing:.42em; color:var(--accent); text-transform:uppercase; opacity:0; white-space:nowrap; }
   #intro .fn-line{ position:fixed; height:1px; background:var(--accent); transform:scaleX(0); transform-origin:0 50%; box-shadow:0 0 12px rgba(196,168,118,.7); }
+  /* wall: the ATY mark is drawn, a curved wall of real project frames builds around the viewer, the camera flies into the hero */
+  html.intro-on #intro.m-wall{ background:radial-gradient(70% 60% at 50% 50%, #241a12 0%, var(--bg) 70%); }
+  #intro .wl-stage{ position:absolute; inset:0; overflow:hidden; }
+  #intro .wl-cyl{ position:absolute; left:50%; top:50%; width:0; height:0; transform-style:preserve-3d; }
+  #intro .wl-t{ position:absolute; left:0; top:0; overflow:hidden; border-radius:3px; background:#151412; backface-visibility:hidden; -webkit-backface-visibility:hidden; opacity:0;
+    box-shadow:0 0 0 1px rgba(243,241,234,.06), 0 18px 40px rgba(0,0,0,.45); }
+  #intro .wl-t img{ width:100%; height:100%; object-fit:cover; display:block; }
+  #intro .wl-logo{ position:fixed; z-index:3; pointer-events:none; }
+  #intro .wl-logo svg{ display:block; width:100%; height:100%; overflow:visible; }
+  #intro .wl-zoom{ position:fixed; z-index:4; overflow:hidden; border-radius:3px; }
+  #intro .wl-zoom img{ width:100%; height:100%; object-fit:cover; object-position:var(--hero-pos, 50% 42%); display:block; }
   /* preview switcher (only with ?intro=) */
   .intro-pick{ position:fixed; left:50%; top:max(70px, env(safe-area-inset-top)); transform:translateX(-50%); z-index:10001; display:flex; gap:4px; padding:5px; border-radius:30px; max-width:94vw; overflow-x:auto; scrollbar-width:none;
     background:rgba(16,16,15,.9); border:1px solid rgba(196,168,118,.4); font:500 13px/1 system-ui,sans-serif; direction:rtl; }
@@ -2904,7 +2915,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
   const H = document.documentElement; if (!H.classList.contains('intro-on')) return;
   const box = document.getElementById('intro'); if (!box) return;
   const qMode = (location.search.match(/[?&]intro=(\w+)/) || [])[1];
-  const MODES = ['logo', 'iris', 'slate', 'reel', 'name', 'play', 'monitor', 'lcut', 'lcam', 'llight', 'fullname'];
+  const MODES = ['logo', 'iris', 'slate', 'reel', 'name', 'play', 'monitor', 'lcut', 'lcam', 'llight', 'fullname', 'wall'];
   let mode = MODES.includes(qMode) ? qMode : INTRO_MODE;
   let ended = false;
   const end = () => { if (ended) return; ended = true; H.classList.remove('intro-on', 'intro-hold'); try { sessionStorage.setItem('atyIntro', '1'); } catch (e) {} box.style.pointerEvents = 'none'; setTimeout(() => box.remove(), 60); };
@@ -2915,9 +2926,9 @@ window.addEventListener('DOMContentLoaded', ()=>{
   box.addEventListener('click', e => { if (box.dataset.gate || e.target.closest('.pl-btn')) return; end(); });
 
   if (qMode) {   // preview switcher, only when ?intro= is in the address
-    const lab = { fullname:'الاسم كامل', name:'الاسم', play:'Play', monitor:'المونيتور', iris:'العدسة', slate:'الكلاكيت', reel:'الريل', lcut:'لوجه · مونتاج', lcam:'لوجه · كاميرا', llight:'لوجه · ضوء', logo:'القديمة' };
+    const lab = { wall:'حيطة الشغل', fullname:'الاسم كامل', name:'الاسم', play:'Play', monitor:'المونيتور', iris:'العدسة', slate:'الكلاكيت', reel:'الريل', lcut:'لوجه · مونتاج', lcam:'لوجه · كاميرا', llight:'لوجه · ضوء', logo:'القديمة' };
     const nav = document.createElement('nav'); nav.className = 'intro-pick';
-    nav.innerHTML = ['fullname','name','play','monitor','iris','slate','reel','lcut','lcam','llight','logo'].map(k => `<a href="?intro=${k}"${k === mode ? ' class="on"' : ''}>${lab[k]}</a>`).join('');
+    nav.innerHTML = ['wall','llight','fullname','name','play','monitor','iris','slate','reel','lcut','lcam','logo'].map(k => `<a href="?intro=${k}"${k === mode ? ' class="on"' : ''}>${lab[k]}</a>`).join('');
     document.body.appendChild(nav);
   }
 
@@ -3333,7 +3344,92 @@ window.addEventListener('DOMContentLoaded', ()=>{
     setTimeout(() => { h1.style.visibility = ''; }, 7100);
   }
 
-  ({ logo, iris, slate, reel, name, play, monitor, lcut, lcam, llight, fullname })[mode]();
+  /* ---------- wall: ATY is drawn in gold, a curved wall of real project frames builds around the viewer, then the camera flies into the hero ---------- */
+  function wall(){
+    const V = 'https://i.vimeocdn.com/video/', SZ = '-d_480x270';
+    const T = ['2232339076-a8212d07624eb2df6b453a7af7bedc562f8e29edc8f83fd7aeb553590cbf14d3','1737297606-027e23edab5979e11ad94b8cf314c05c335912cae78cb4449abf7715cbd477ec',
+      '1675923511-57e7f638438ebe25c3bb630e1b7c8bf242aea18241006f313477f8cced55fa5a','2050948573-2c57f80d88d2657b3af861511befcfa6d0e8ce2fb6023238bae5a48ac0e27306',
+      '2222700370-a964fb0e3404acc156f99f5e4ef3f4be8cc9ee12b1ec3cdca1fca266d85509fb','2232340699-81d70c8b999b6d4fb0ee67570e61078dfc4879435ddb0fd961318a4b8b998bce',
+      '2222706103-a3880f13b65ae58bca9e66d60372592cc4b7d970efabf79d81252611ffa84d24','1348870870-24cf56575750d5f98d09d92d1d717b945f083564c295196d133af5a6c620a290',
+      '2232342982-25d1b944e03e8d14b8ce30b28ae9d81008368ea37de1a62ab9f9f6718a609770','2222707562-e5d9c818c20bf25b4def4db3085e95e384d8f0ef5f7b2eafcbdeefec0b4f3a24',
+      '1675922983-079b88a4bb796d9b51392ae285d79f31f0168bc89b3bf9c3d328706533652a3e','2069822033-058b2ffa82dd36c5250d346bc606220815b521c2e0f4b4e806daba26e97897d9',
+      '2222884143-06d29094020fe1c880537b286670d24da29c8d963fb5cebdb8d25ee04097e54b','2222707878-5a0e1fbed0ae311ef1d9e6da0423faa52f57f2fd60471ad8d3ecb5a4f14675a5',
+      '2232339057-8cc144c54f9d29cb3b92d2ec5977e4fe27ffc54ba83f308a1509b1c2e590ca61','1836505653-5a84ed9fac0aa1a690db8c1997876807264927773255da3ebf4615c17bea582e',
+      '2222707164-a4ed647834fdd741baa1a0c3ff1b62a18dfc04e82403f0876461767d9f834b5e','2222707419-ab83434797d204e668bf35b0b855ec9d808481a51a068abf11fb08870847d806',
+      '2222704123-79a3a092ac21a54f655ca6a05b4a4e569a4edfdcd5907aaf029770f267bdfd7c','2222698269-38d812a62d58766582988c7011802a2bfebfe5c57fac68a88a97a02004096bb1',
+      '2050946197-bee1b40d6a76c0d237b6160470ab8613f52adee2441fb671d09b4d23ee599471'].map(h => V + h + SZ);
+    const HERO = (document.querySelector('.hero-bg-parallax img') || {}).src || 'media-hero.png';
+    // load the frames first; a slow network gets the gold-line logo instead
+    const pre = T.map(u => { const i = new Image(); i.decoding = 'async'; i.src = u; return i; }); const hi = new Image(); hi.src = HERO;
+    const ok = () => pre.filter(i => i.complete && i.naturalWidth).length;
+    box.className = 'm-wall'; box.innerHTML = '<div class="wl-stage"><div class="wl-cyl"></div></div>'; skip();
+    const t0 = performance.now();
+    const wait = () => { if (ended) return; const n = ok(); if (n >= T.length - 2 || (n >= 14 && performance.now() - t0 > 700) || performance.now() - t0 > 1300) { if (n < 10) { box.innerHTML = ''; return logoBuild('llight'); } go(); } else setTimeout(wait, 50); };
+    wait();
+    function go(){
+      const NS = 'http://www.w3.org/2000/svg', w = innerWidth, h = innerHeight, phone = w < 700, tall = h > w;
+      const stage = box.querySelector('.wl-stage'), cyl = box.querySelector('.wl-cyl');
+      const P = phone ? 700 : 1100, R = phone ? 520 : 900, tw = phone ? 190 : 260, th = Math.round(tw * 9 / 16), STEP = phone ? 13 : 12, gapY = Math.round(th * .1);
+      const C0 = phone ? -350 : -600, C1 = phone ? 330 : 300, AMAX = phone ? 52 : 72;
+      stage.style.perspective = P + 'px';
+      const s0 = P / (P - (C1 - R)), half = Math.ceil(h / 2 / ((th + gapY) * s0)) + 1;   // enough rows to fill the screen once the wall is close
+      const rows = []; for (let r = -half; r <= half; r++) rows.push(r);
+      const imgs = pre.filter(i => i.complete && i.naturalWidth).map(i => i.src);
+      const tiles = []; let k = 0, heroTile = null;
+      rows.forEach(r => {
+        const nA = Math.floor(AMAX / STEP);
+        for (let ai = -nA; ai <= nA; ai++) { const a = ai * STEP;
+          const isHero = r === 0 && Math.abs(a) < .01;
+          const el = document.createElement('div'); el.className = 'wl-t';
+          el.style.width = tw + 'px'; el.style.height = th + 'px';
+          el.innerHTML = `<img alt="" src="${isHero ? HERO : imgs[(k++ * 7 + (r + 3) * 3) % imgs.length]}">`;
+          if (isHero) { el.firstChild.style.objectPosition = getComputedStyle(document.documentElement).getPropertyValue('--hero-pos') || '50% 42%'; heroTile = el; }
+          const y = r * (th + gapY);
+          el.style.transform = `translate(${-tw / 2}px,${(y - th / 2).toFixed(1)}px) rotateY(${a}deg) translateZ(${-R}px)`;
+          cyl.appendChild(el); tiles.push({ el, a, r, isHero });
+        }
+      });
+      const A = (el, kf, o) => el.animate(kf, Object.assign({ fill: 'both' }, o));
+      // camera: the cylinder starts far back (a ring around the logo), then comes forward until the frames surround the viewer
+      A(cyl, [{ transform: `translateZ(${C0}px) rotateY(-14deg)` }, { transform: `translateZ(${C0}px) rotateY(-4deg)`, offset: .45 }, { transform: `translateZ(${C1}px) rotateY(0deg)` }], { duration: 2300, easing: 'cubic-bezier(.55,0,.25,1)' });
+      // the ring row first (leaving the middle free for the logo), then the other rows
+      tiles.forEach(t => {
+        const ring = t.r === 0 && Math.abs(t.a) >= (phone ? 26 : 30), d = ring ? 250 + (AMAX - Math.abs(t.a)) * 5 : 1100 + Math.abs(t.r) * 90 + Math.abs(t.a) * 3;
+        if (t.isHero) return;
+        A(t.el, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: d, easing: 'ease-out' });
+      });
+      A(heroTile, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 1250 });
+      // the ATY mark, drawn in gold in the middle of the ring
+      const LW = Math.min(w * (phone ? .36 : .2), 300), LH = LW * 544 / 871;
+      const lg = document.createElement('div'); lg.className = 'wl-logo'; lg.style.cssText = `left:${(w - LW) / 2}px;top:${(h - LH) / 2}px;width:${LW}px;height:${LH}px`;
+      const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 871 544'); svg.setAttribute('aria-hidden', 'true'); lg.appendChild(svg); box.appendChild(lg);
+      ['t', 'a', 'bar', 'y'].forEach((key, i) => {
+        const f = document.createElementNS(NS, 'path'); f.setAttribute('d', ATY[key]); f.setAttribute('fill', '#F3F1EA'); f.setAttribute('fill-opacity', '0'); svg.appendChild(f);
+        const p = document.createElementNS(NS, 'path'); p.setAttribute('d', ATY[key]); p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#C4A876'); p.setAttribute('stroke-width', 5); p.setAttribute('stroke-linejoin', 'round');
+        p.style.filter = 'drop-shadow(0 0 5px rgba(196,168,118,.95))'; svg.appendChild(p);
+        const L = p.getTotalLength(); p.style.strokeDasharray = L;
+        const d0 = 80 + [0, 120, 340, 220][i], dur = key === 'bar' ? 360 : 560;
+        A(p, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: dur, delay: d0, easing: 'cubic-bezier(.65,0,.35,1)' });
+        A(f, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: 320, delay: d0 + dur - 60 });
+        A(p, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: d0 + dur + 150 });
+      });
+      A(lg, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.82)' }], { duration: 420, delay: 1150, easing: 'cubic-bezier(.5,0,.75,0)' });
+      // fly into the hero frame: it grows from its place on the wall to the full screen, and the wall falls away
+      later(2350, () => {
+        const r = heroTile.getBoundingClientRect();
+        const z = document.createElement('div'); z.className = 'wl-zoom'; z.innerHTML = `<img alt="" src="${HERO}">`; box.appendChild(z);
+        const from = { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: '3px' };
+        const ex = .06, to = { left: (-w * ex) + 'px', top: (-h * ex) + 'px', width: (w * (1 + 2 * ex)) + 'px', height: (h * (1 + 2 * ex)) + 'px', borderRadius: '0px' };
+        Object.assign(z.style, from); heroTile.style.visibility = 'hidden';
+        A(z, [from, to], { duration: 900, easing: 'cubic-bezier(.7,0,.2,1)' });
+        A(stage, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.25)' }], { duration: 800, easing: 'cubic-bezier(.6,0,.4,1)' });
+        later(420, reveal);
+        later(900, () => { box.style.background = 'transparent'; fadeOut(450); });
+      });
+    }
+  }
+
+  ({ logo, iris, slate, reel, name, play, monitor, lcut, lcam, llight, fullname, wall })[mode]();
 })();
 </script>
 <script>(function(){if(!('IntersectionObserver' in window))return;var mq=matchMedia('(max-width:760px)'),st={};['cut','brief'].forEach(function(id){var c=document.getElementById(id);if(!c)return;new IntersectionObserver(function(e){st[id]=e[0].isIntersecting;document.documentElement.classList.toggle('wa-off',mq.matches&&(st.cut||st.brief));},{threshold:id==='cut'?.35:.1}).observe(c);});})();</script>
